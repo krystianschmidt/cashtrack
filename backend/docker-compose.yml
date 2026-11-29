@@ -6,6 +6,8 @@ services:
         context: .
         dockerfile: Dockerfile
     container_name: cashtrack-backend
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
 
   frontend:
     image: cashtrack-frontend:latest

@@ -1,73 +1,42 @@
-# Projekt aufsetzen
+# cashtrack — frontend
 
----
-1. Leeren Ordner "cashtrack" erstellen
-2. cleanproject hinzufügen
-3. IntelliJ erkennt automatisch das Maven Script und führt es aus, sodass die Module erstellt werden
-4. Ionic muss Global installiert sein ggf. installieren
-5. Ionic Projekt erstellen `ionic start` / Projektname: "frontend"
-6. frontend Projekt dann zu den IntelliJ Modulen hinzufügen
-7. Run Configurations in IntelliJ anpassen, denn ng serve muss durch ionic serve ersetzt werden - in packeage.json im frontend unter "start"
-8. zum frontend android hinzufügen (pfad zum frontend beachten)
-9. android app updaten und starten
-10. Das Handy muss unter Entwickleroptionen, "USB-Debugging" erlauben
-11. cleanproject zu "backend" umbenennen - den ordner und das modul
-12. Android App name von frontend zu "CashTrack" geändert - in string.xml "title_activity_main"
-13. Git zu backend und frontend hinzufügen
+Mobile and web client for **cashtrack**, a personal finance tracker I built as a hobby project and self-host on my home server.
+One codebase runs as a web app (served by nginx) and as a native Android app (Capacitor).
+The REST API lives in [cashtrack-backend](https://github.com/krystianschmidt/cashtrack-backend).
 
----
+## Features
 
-## Ionic installieren
-https://ionicframework.com/docs/
+- Registration and login with password-strength checks
+- **Home:** monthly overview of income and expenses
+- **Transactions:** list, add and delete income and expenses per category
+- **Budget:** categories with budgets and spending progress
+- **Profile & settings:** theme, language, currency, notifications, security
 
-`npm install -g @ionic/cli`
+## Tech stack
 
-## Android Studio installieren
-https://developer.android.com/studio
+Angular 17 · Ionic 7 · Capacitor 5 (Android) · TypeScript · nginx (reverse proxy to the backend under `/api`) · Docker (multi-stage build)
 
-## Ionic Projekt zu Beginn erstellen
-Muss nur zu Beginn gemacht werden
+## Development
 
-`ionic start`
+Requirements: Node.js 20, the Ionic CLI (`npm install -g @ionic/cli`) and, for the Android app, Android Studio.
 
-## Android App zu Beginn erstellen
-Muss nur zu Beginn gemacht werden
+```bash
+npm install
+ionic serve                     # web app on http://localhost:8100
+```
 
-`ionic capacitor add android`
+Android app:
 
-## Setup
- 
-- Zwei Git Repos (Frontend / Backend)
-- Backend: Spring 
-- Frontend: Ionic auf Angular
-- DB: MariaDB
+```bash
+ionic capacitor sync android    # copy the web build and plugins into the Android project
+ionic cap open android          # open in Android Studio, then run on a device (USB debugging enabled)
+```
 
----
+## Deployment
 
+The production build is served by nginx on port `6666`, which forwards `/api` to the backend container.
+Both containers are started together via the `docker-compose.yml` in [cashtrack-backend](https://github.com/krystianschmidt/cashtrack-backend).
 
-# Genrelles Vorgehen
+## Credits
 
----
-
-## Android App updaten
-````
-ionic capacitor copy android
-````
-
-````
-ionic capacitor sync android
-````
-
-## Starte die Ionic Applikation
-`ionic serve`
-
-## Browser Link
-http://localhost:8100
-
-## Android Studio öffnen
-````
-ionic cap open android
-````
-
-
-Dort schließe ich das Handy an und wähle es als Device aus, starte es und App öffnet sich automatisch auf dem Handy
+Developed together with [Paul Schweng](https://github.com/paul-schweng).
