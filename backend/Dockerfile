@@ -1,30 +1,23 @@
-# Build-Stage
-FROM maven:3.9-amazoncorretto-11-al2023 AS build
+FROM maven:3.9-eclipse-temurin-17-alpine AS build
+WORKDIR /build
+
+# The dependencies stay cached until a pom.xml changes
+COPY pom.xml .
+COPY abstractioncode/pom.xml abstractioncode/
+COPY adapters/pom.xml adapters/
+COPY application/pom.xml application/
+COPY domain/pom.xml domain/
+COPY plugins/pom.xml plugins/
+RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
+
+COPY . .
+RUN mvn --batch-mode --no-transfer-progress -DskipTests package
+
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-
-# Kopiere nur die pom.xml Dateien und führe dependency:go-offline aus
-COPY pom.xml /app/pom.xml
-COPY plugins/pom.xml /app/plugins/pom.xml
-COPY adapters/pom.xml /app/adapters/pom.xml
-COPY application/pom.xml /app/application/pom.xml
-COPY domain/pom.xml /app/domain/pom.xml
-COPY abstractioncode/pom.xml /app/abstractioncode/pom.xml
-
-# Installiere die Abhängigkeiten, um Caching zu nutzen
-RUN mvn dependency:go-offline
-
-# Kopiere den restlichen Quellcode und baue das Projekt
-COPY plugins /app/plugins
-COPY adapters /app/adapters
-COPY application /app/application
-COPY domain /app/domain
-COPY abstractioncode /app/abstractioncode
-
-RUN mvn clean package -DskipTests
-
-# Run-Stage
-FROM amazoncorretto:11-alpine
-WORKDIR /app
-COPY --from=build /app/plugins/target/*.jar /app/backend.jar
+COPY --from=build /build/plugins/target/plugins-*.jar app.jar
+USER nobody
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "backend.jar"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/api/actuator/health
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "app.jar"]

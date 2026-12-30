@@ -1,19 +1,12 @@
-# Build-Stage
-FROM node:20-alpine AS build
-WORKDIR /app
+FROM node:24-alpine AS build
+WORKDIR /build
 COPY package.json package-lock.json ./
-RUN npm ci --loglevel verbose
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# Run-Stage
-FROM nginx:alpine
-COPY --from=build /app/www /usr/share/nginx/html
-
-# Kopiere die NGINX-Konfigurationsdatei
+FROM nginxinc/nginx-unprivileged:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Expose Port 6666 für NGINX
-EXPOSE 6666
-
-CMD ["nginx", "-g", "daemon off;"]
+COPY --from=build /build/www /usr/share/nginx/html
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/
