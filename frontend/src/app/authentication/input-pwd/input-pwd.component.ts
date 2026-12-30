@@ -32,16 +32,16 @@ export class InputPwdComponent implements OnInit {
 
   @Input() securePasswordRegEx: SecurePasswordRegEx[] = [
     {
-      name: 'min. 8 Zeichen',
+      name: 'at least 8 characters',
       regex: '^.{8,}$'
     },{
-      name: 'min. ein Kleinbuchstabe',
+      name: 'at least one lowercase letter',
       regex: '(.*[a-z].*)'
     },{
-      name: 'min. ein Großbuchstabe',
+      name: 'at least one uppercase letter',
       regex: '(.*[A-Z].*)'
     },{
-      name: 'min. eine Zahl',
+      name: 'at least one digit',
       regex: '(.*\\d.*)'
     },
   ];
@@ -55,18 +55,18 @@ export class InputPwdComponent implements OnInit {
     switch (this.type){
       case 'enter':
         if(!this.label)
-          this.label = 'Passwort'
+          this.label = 'Password'
         break;
 
       case 'new':
         if(!this.label)
-          this.label = 'Passwort'
+          this.label = 'Password'
         this.securePasswordRegEx.forEach( p => this.formControl.addValidators(Validators.pattern(p.regex)) );
         break;
 
       case 'repeat':
         if(!this.label)
-          this.label = 'Passwort wiederholen'
+          this.label = 'Repeat password'
         this.formControl.addValidators(this.repeatedPwdValidator());
         break;
     }

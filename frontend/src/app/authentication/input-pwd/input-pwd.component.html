@@ -5,8 +5,8 @@
     <ion-icon>{{hide ? 'visibility_off' : 'visibility'}}</ion-icon>
   </ion-button>
 
-  <ion-label *ngIf="formControl.hasError('required')">Darf nicht leer sein!</ion-label>
-  <ion-label *ngIf="type === 'repeat' && formControl.errors?.['wrongRepeat']">Passwort stimmt nicht überein</ion-label>
+  <ion-label *ngIf="formControl.hasError('required')">Must not be empty!</ion-label>
+  <ion-label *ngIf="type === 'repeat' && formControl.errors?.['wrongRepeat']">Passwords do not match</ion-label>
 </ion-item>
 
 <ng-template #popover>
