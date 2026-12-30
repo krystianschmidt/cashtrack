@@ -26,7 +26,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .csrf()
                     .disable()
                 .authorizeRequests()
-                    .antMatchers("/auth/register", "/auth/available").permitAll()
+                    .antMatchers("/auth/register", "/auth/available", "/actuator/health").permitAll()
                     .anyRequest().authenticated()
                 .and()
                 .logout()
