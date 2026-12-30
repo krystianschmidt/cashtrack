@@ -83,7 +83,6 @@ export class InputPwdComponent implements OnInit {
   repeatedPwdValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       const repeatValid = this.formControl.value === this.repeatedPwd;
-      console.log(control.value, this.repeatedPwd)
       if(this.type === 'repeat')
         return !repeatValid ? {wrongRepeat: {repeat: control.value, original: this.repeatedPwd}} : null;
 
@@ -94,9 +93,7 @@ export class InputPwdComponent implements OnInit {
 
 
   checkRegex(regex: string): boolean {
-    let b = new RegExp(regex).test(this.formControl.value);
-    console.log(b);
-    return b;
+    return new RegExp(regex).test(this.formControl.value);
   }
 
 }

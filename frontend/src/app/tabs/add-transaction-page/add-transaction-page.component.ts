@@ -69,7 +69,6 @@ export class AddTransactionPageComponent  implements OnInit {
   }
 
   addCategory(e: any) {
-    console.log(e)
     this.category = e.detail.value;
   }
 }

@@ -37,7 +37,6 @@ export class TransactionsService extends CommunicationRequestService<any>{
   addTransaction(transaction: Transaction): Promise<any> {
     this.transactionsSubject.next(this.transactions);
 
-    console.log("Service: ", transaction)
     return super.sendPostRequest(this.backendUrlExt, transaction).then(() => {
       this.getTransactions(this.monthAndYear.month, this.monthAndYear.year)
     });

@@ -26,10 +26,8 @@ export class TransactionListComponent implements OnInit {
   unfilteredTransactions: Transaction[] = [];
 
   @Input() set transactions(value: Transaction[]){
-    console.log(value)
     this.unfilteredTransactions = value;
     this.transactionGroups = this.groupTransactionsByDate(this.unfilteredTransactions);
-    console.log(this.transactionGroups)
   }
 
   constructor(private transactionService: TransactionsService) {
@@ -144,23 +142,6 @@ export class TransactionListComponent implements OnInit {
     this.transactionGroups = this.groupTransactionsByDate(this.unfilteredTransactions);
     this.applyFilter();
   }
-
-/*  addTransaction(newTransaction: Transaction) {
-    const date = new Date(newTransaction.timestamp);
-    date.setHours(0, 0, 0, 0); // Remove time from date
-
-    const groupIndex = this.transactionGroups.findIndex((group) => group.date.getTime() === date.getTime());
-
-    if (groupIndex !== -1) {
-      this.transactionGroups[groupIndex].transactions.push(newTransaction);
-    } else {
-      this.transactionGroups.push({ date, transactions: [newTransaction] });
-    }
-
-    // Re-apply the filter
-    this.applyFilter();
-    console.log('Added transaction:', newTransaction);
-  }*/
 
   loadMoreTransactions(event: Event) {
     setTimeout(() => {
