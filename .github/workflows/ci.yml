@@ -1,0 +1,178 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/krystianschmidt/cashtrack
+
+jobs:
+  # An image is tagged with the last commit that changed its folder. If that image
+  # exists, the folder has already been tested and built and is skipped this time.
+  changes:
+    name: Find changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      backend-tag: ${{ steps.check.outputs.backend-tag }}
+      backend-changed: ${{ steps.check.outputs.backend-changed }}
+      frontend-tag: ${{ steps.check.outputs.frontend-tag }}
+      frontend-changed: ${{ steps.check.outputs.frontend-changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: check
+        run: |
+          for part in backend frontend; do
+            tag=$(git log -1 --format=%h --abbrev=12 -- "$part")
+            changed=true
+            if docker manifest inspect "$IMAGE/$part:$tag" > /dev/null 2>&1; then
+              changed=false
+            fi
+            echo "$part: tag $tag, changed $changed"
+            echo "$part-tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "$part-changed=$changed" >> "$GITHUB_OUTPUT"
+          done
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend-changed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Test
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ${{ env.IMAGE }}/backend:${{ needs.changes.outputs.backend-tag }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          provenance: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend-changed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install packages
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Test
+        working-directory: frontend
+        run: npm run test:ci
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ${{ env.IMAGE }}/frontend:${{ needs.changes.outputs.frontend-tag }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          provenance: false
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  # Starts the production stack once with the new images. Only if that works,
+  # the server gets to see them on the branch "deploy".
+  deploy:
+    name: Deploy
+    needs: [changes, backend, frontend]
+    if: github.ref == 'refs/heads/main' && !failure() && !cancelled()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: read
+    env:
+      BACKEND_TAG: ${{ needs.changes.outputs.backend-tag }}
+      FRONTEND_TAG: ${{ needs.changes.outputs.frontend-tag }}
+      COMPOSE_FILE: deploy/compose.yaml
+      DB_PASSWORD: only-for-this-test
+      DATA_DIR: /tmp/cashtrack
+      PROXY_NETWORK: cashtrack-proxy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Start the stack
+        run: |
+          docker network create "$PROXY_NETWORK"
+          docker compose up --detach --wait --wait-timeout 300
+      - name: Smoke test
+        run: |
+          address=$(docker inspect --format "{{(index .NetworkSettings.Networks \"$PROXY_NETWORK\").IPAddress}}" cashtrack-frontend)
+          deploy/smoke-test.sh "http://$address:8080"
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+      - name: Publish
+        run: deploy/publish.sh
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
