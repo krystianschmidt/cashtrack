@@ -1,0 +1,4 @@
+# LF everywhere, because the Linux images are built from this working tree
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

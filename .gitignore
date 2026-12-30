@@ -1,0 +1,12 @@
+# Local settings and secrets
+.env
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+
+# System files and logs
+.DS_Store
+Thumbs.db
+*.log
