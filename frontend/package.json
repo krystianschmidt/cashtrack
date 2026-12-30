@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "author": "Krystian Schmidt & Paul Schweng",
   "engines": {
-    "node": "^18.13.0 || ^20.9.0"
+    "node": ">=24"
   },
   "scripts": {
     "ng": "ng",
@@ -55,5 +55,5 @@
     "ts-node": "^10.9.2",
     "typescript": "^5.4.4"
   },
-  "description": "An Ionic project"
+  "description": "Web and Android client for cashtrack"
 }
