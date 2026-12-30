@@ -4,27 +4,27 @@
 
   <div [formGroup]="formGroup" class="d-inline-grid w-75">
     <span class="d-inline-grid pt-5 display-3">
-      Willkommen!
+      Welcome!
       <span class="pt-4 h4">
-        Noch keinen Account?
-        <a routerLink="/auth/register">Registrieren</a>
+        No account yet?
+        <a routerLink="/auth/register">Register</a>
       </span>
     </span>
 
     <label class="pt-4 h6">Username</label>
     <ion-item>
       <ion-label>Username</ion-label>
-      <input placeholder="Username eingeben..." formControlName="username" maxlength="20" required>
+      <input placeholder="Enter username..." formControlName="username" maxlength="20" required>
     </ion-item>
 
-    <label class="pt-4 h6">Passwort</label>
+    <label class="pt-4 h6">Password</label>
     <input-pwd class="d-inline-grid" type="enter" (value)="credentials.password = $event" #pwd></input-pwd>
 
-    <div *ngIf="wrongCredentials" class="alert alert-danger">Falsche Anmeldedaten</div>
+    <div *ngIf="wrongCredentials" class="alert alert-danger">Wrong username or password</div>
 
     <ion-button class="mt-5" color="accent" type="submit"
             [disabled]="this.formGroup.controls['username'].invalid || pwd.formControl.invalid">
-      Anmelden
+      Log in
     </ion-button>
   </div>
 

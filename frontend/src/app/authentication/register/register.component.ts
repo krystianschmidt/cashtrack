@@ -34,7 +34,7 @@ export class RegisterComponent implements OnInit{
   });
 
   pwdRegex = {
-      name: 'min. 8 Zeichen',
+      name: 'at least 8 characters',
       regex: '^.{8,}$'
     };
 
