@@ -7,6 +7,8 @@ services:
     image: ghcr.io/krystianschmidt/cashtrack/frontend:349b6029478a
     container_name: cashtrack-frontend
     restart: unless-stopped
+    labels:
+      wud.watch: "false" # an update notifier would read the commit in the tag as a version
     depends_on:
       backend:
         condition: service_healthy
@@ -26,6 +28,8 @@ services:
     image: ghcr.io/krystianschmidt/cashtrack/backend:349b6029478a
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
+    labels:
+      wud.watch: "false"
     environment:
       DB_URL: jdbc:postgresql://db:5432/cashtrack
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
