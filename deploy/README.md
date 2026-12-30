@@ -14,16 +14,26 @@ To undo a change, revert its commit on `main`.
 You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for HTTPS that runs in a Docker network of its own.
 
 1. Create a data folder with the subfolders `db` and `backup`.
-2. Add a stack in Portainer with the build method *Repository*:
+2. Add the repository in Portainer under *Sources*:
 
    | Field | Value |
    |---|---|
    | Repository URL | `https://github.com/krystianschmidt/cashtrack` |
+   | Authentication | off |
+   | Enable polling | on |
+   | Fetch interval | `5m` |
+
+3. Add a stack with the build method *Repository*:
+
+   | Field | Value |
+   |---|---|
+   | Source | the one from step 2 |
    | Repository reference | `refs/heads/deploy` |
    | Compose path | `compose.yaml` |
-   | GitOps updates | on, mechanism *Polling* |
 
-3. Set the environment variables of the stack:
+   Portainer has no sources before version 2.43. There, the stack itself asks for the URL, and polling is part of *GitOps updates*.
+
+4. Set the environment variables of the stack:
 
    | Variable | Default | Meaning |
    |---|---|---|
@@ -32,7 +42,7 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | `PROXY_NETWORK` | `proxy` | Docker network of the reverse proxy |
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
 
-4. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`.
+5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`.
 
 ## Backup
 
