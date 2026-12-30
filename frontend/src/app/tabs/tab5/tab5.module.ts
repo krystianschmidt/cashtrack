@@ -7,7 +7,6 @@ import {IonicModule, IonRouterOutlet} from '@ionic/angular';
 import { Tab5PageRoutingModule } from './tab5-routing.module';
 
 import { Tab5Page } from './tab5.page';
-import {ExploreContainerComponentModule} from "../../explore-container/explore-container.module";
 import {ProfilePageComponent} from "./profile-page/profile-page.component";
 import {ProfileListComponent} from "./components/profile-list/profile-list.component";
 import {CategorysModalComponent} from "./components/profile-list/categorys-modal/categorys-modal.component";
@@ -38,8 +37,7 @@ import {
     CommonModule,
     FormsModule,
     IonicModule,
-    Tab5PageRoutingModule,
-    ExploreContainerComponentModule
+    Tab5PageRoutingModule
   ],
   declarations: [
     Tab5Page,

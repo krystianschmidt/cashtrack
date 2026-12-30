@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import {Transaction} from "../../shared/components/transaction-list/transaction-card/transaction-card.model";
 import {BehaviorSubject, firstValueFrom, of} from "rxjs";
-import {exampleData} from "../../example-data/transaction-card";
 import {CommunicationRequestService} from "../lib/communication-request.service";
 import {HttpParams} from "@angular/common/http";
 

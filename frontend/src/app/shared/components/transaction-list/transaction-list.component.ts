@@ -1,6 +1,5 @@
 import {Component, Input, OnInit, SimpleChanges, ViewChild} from '@angular/core';
 import { Transaction } from "./transaction-card/transaction-card.model";
-import { exampleData } from "../../../example-data/transaction-card";
 import {Filter} from "../../../tabs/tab2/components/filter-transaction-list/filter-transaction-list.model";
 import {TransactionsService} from "../../../services/transactions/transactions.service";
 
