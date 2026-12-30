@@ -27,6 +27,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <!-- "mvnw spring-boot:run" starts only the module that contains the application -->
         <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
