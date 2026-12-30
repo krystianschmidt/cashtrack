@@ -72,15 +72,14 @@ export class RegisterComponent implements OnInit{
       map(username => username.toLowerCase().trim()),
       tap(username => this.user.username = username),
       tap(username => this.formGroup.controls['username'].setValue(username, {emitEvent: false})),
-      tap(u => console.log(u)),
       debounceTime(300),
       distinctUntilChanged(),
       switchMap((username) =>
         this.authService.isUsernameAvailable(username)
           .then(available => this.userAvailable = !!available)
-          .catch(err => console.log(err))
+          .catch(() => {})
       )
-    ).subscribe(a => console.log(a));
+    ).subscribe();
   }
 
 

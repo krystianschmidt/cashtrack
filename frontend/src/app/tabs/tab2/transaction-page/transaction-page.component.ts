@@ -20,7 +20,6 @@ export class TransactionPageComponent  implements OnInit {
     this.transactionService.getTransactions(this._selectedMonth, new Date().getFullYear());
     this.transactionService.transactions$.subscribe(val => {
       this.transactions = val;
-      console.log(val)
     })
   }
 
