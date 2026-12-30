@@ -1,0 +1,40 @@
+# Local development
+#   docker compose up -d db      database only, for backend and frontend started from source
+#   docker compose up --build    everything in containers on http://localhost:8080
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cashtrack
+      POSTGRES_PASSWORD: cashtrack
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cashtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cashtrack
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - cashtrack-backend # the name used in frontend/nginx.conf
+
+  frontend:
+    build: frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - backend
+
+volumes:
+  db:

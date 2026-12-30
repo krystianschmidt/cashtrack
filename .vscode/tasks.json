@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev",
+      "detail": "Start database, backend and frontend (Ctrl+Shift+B)",
+      "dependsOn": ["backend", "frontend"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "database",
+      "type": "shell",
+      "command": "docker compose up -d --wait db",
+      "problemMatcher": []
+    },
+    {
+      "label": "backend",
+      "type": "shell",
+      "command": "./mvnw spring-boot:run",
+      "windows": { "command": ".\\mvnw.cmd spring-boot:run" },
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "dependsOn": ["database"],
+      "problemMatcher": [],
+      "presentation": { "group": "dev" }
+    },
+    {
+      "label": "frontend",
+      "type": "shell",
+      "command": "npm start",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": [],
+      "presentation": { "group": "dev" }
+    }
+  ]
+}
