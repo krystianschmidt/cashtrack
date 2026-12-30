@@ -4,7 +4,7 @@ name: cashtrack
 
 services:
   frontend:
-    image: ghcr.io/krystianschmidt/cashtrack/frontend:47e66e8e9181
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:349b6029478a
     container_name: cashtrack-frontend
     restart: unless-stopped
     depends_on:
@@ -23,7 +23,7 @@ services:
     mem_limit: 64m
 
   backend:
-    image: ghcr.io/krystianschmidt/cashtrack/backend:47e66e8e9181
+    image: ghcr.io/krystianschmidt/cashtrack/backend:349b6029478a
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
     environment:
