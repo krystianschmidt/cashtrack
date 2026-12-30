@@ -1,9 +1,9 @@
+package de.krystianschmidt.cashtrack.domain.user;
 
 import de.krystianschmidt.cashtrack.domain.category.Budget;
 import de.krystianschmidt.cashtrack.domain.category.Category;
 import de.krystianschmidt.cashtrack.domain.transaction.Transaction;
 import de.krystianschmidt.cashtrack.domain.transaction.TransactionType;
-import de.krystianschmidt.cashtrack.domain.user.User;
 import de.krystianschmidt.cashtrack.domain.user.report.BiggestCategory;
 import de.krystianschmidt.cashtrack.domain.user.report.Report;
 import org.junit.jupiter.api.Test;
