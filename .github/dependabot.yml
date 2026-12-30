@@ -1,4 +1,4 @@
-# Maven and npm follow once both are on current major versions
+# Maven, npm and the images follow once they are on current major versions
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,16 +8,3 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-
-  - package-ecosystem: docker
-    directories:
-      - /backend
-      - /frontend
-    schedule:
-      interval: weekly
-    groups:
-      images:
-        patterns: ["*"]
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
