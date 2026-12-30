@@ -1,4 +1,5 @@
-import de.krystianschmidt.cashtrack.domain.category.Category;
+package de.krystianschmidt.cashtrack.domain.category;
+
 import de.krystianschmidt.cashtrack.domain.transaction.Transaction;
 import de.krystianschmidt.cashtrack.domain.transaction.TransactionType;
 import org.junit.jupiter.api.Test;
@@ -7,7 +8,6 @@ import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
-import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -16,8 +16,6 @@ public class CategoryTest {
 
     @InjectMocks
     private Category category;
-
-    private static final Logger LOGGER = Logger.getLogger(UserTest.class.getName());
 
     @Test
     void addTransactionTest(){

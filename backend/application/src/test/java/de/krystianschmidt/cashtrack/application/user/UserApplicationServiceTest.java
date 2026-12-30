@@ -1,4 +1,5 @@
-import de.krystianschmidt.cashtrack.application.user.UserApplicationService;
+package de.krystianschmidt.cashtrack.application.user;
+
 import de.krystianschmidt.cashtrack.domain.category.Category;
 import de.krystianschmidt.cashtrack.domain.transaction.TransactionRepository;
 import de.krystianschmidt.cashtrack.domain.user.User;

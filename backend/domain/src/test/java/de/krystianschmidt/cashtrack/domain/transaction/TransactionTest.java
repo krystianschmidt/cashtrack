@@ -1,11 +1,10 @@
-import de.krystianschmidt.cashtrack.domain.transaction.Transaction;
-import de.krystianschmidt.cashtrack.domain.transaction.TransactionType;
+package de.krystianschmidt.cashtrack.domain.transaction;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.logging.Logger;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -13,8 +12,6 @@ public class TransactionTest {
 
     @InjectMocks
     private Transaction transaction;
-
-    private static final Logger LOGGER = Logger.getLogger(UserTest.class.getName());
 
     @Test
     void setAmountTest(){

@@ -1,4 +1,5 @@
-import de.krystianschmidt.cashtrack.application.category.CategoryApplicationService;
+package de.krystianschmidt.cashtrack.application.category;
+
 import de.krystianschmidt.cashtrack.domain.category.Budget;
 import de.krystianschmidt.cashtrack.domain.category.Category;
 import de.krystianschmidt.cashtrack.domain.category.CategoryRepository;
@@ -19,8 +20,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 public class CategoryApplicationServiceTest {
@@ -75,6 +79,7 @@ public class CategoryApplicationServiceTest {
         Budget budget = new Budget(100.0, 0.0, false);
 
         when(userApplication.getUser()).thenReturn(user);
+        when(categoryRepository.getCategory(category.getId())).thenReturn(category);
 
         categoryApplicationService.addBudget(category.getId(), budget);
 
@@ -87,12 +92,15 @@ public class CategoryApplicationServiceTest {
         Category category = createTestCategory();
         Transaction transaction = createTestTransaction();
         category.getTransactions().add(transaction);
+        category.setBudget(new Budget(50.0, 0.0, false));
 
         when(categoryRepository.getCategory(any(UUID.class))).thenReturn(category);
 
         categoryApplicationService.refreshBudget(category);
 
         verify(categoryRepository).saveCategory(any(Category.class));
+        assertEquals(100.0, category.getBudget().getUsedAmount());
+        assertTrue(category.getBudget().getIsExceeded());
     }
 
     private Transaction createTestTransaction() {
@@ -109,12 +117,14 @@ public class CategoryApplicationServiceTest {
     private Category createTestCategory() {
         Category category = new Category();
         category.setId(UUID.randomUUID());
+        category.setTransactions(new ArrayList<>());
         return category;
     }
 
     private User createTestUser() {
         User user = new User();
         user.setId(UUID.randomUUID());
+        user.setCategories(new ArrayList<>());
         return user;
     }
 }
