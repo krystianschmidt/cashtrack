@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { IonicModule, IonRouterOutlet } from '@ionic/angular';
 
 import { ProfileListComponent } from './profile-list.component';
 
@@ -10,7 +10,8 @@ describe('ProfileListComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ProfileListComponent ],
-      imports: [IonicModule.forRoot()]
+      imports: [IonicModule.forRoot()],
+      providers: [{ provide: IonRouterOutlet, useValue: {} }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProfileListComponent);
