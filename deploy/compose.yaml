@@ -1,0 +1,129 @@
+# Production stack. The pipeline fills in the image tags and publishes the result
+# on the branch "deploy", which the server follows. See deploy/README.md.
+name: cashtrack
+
+services:
+  frontend:
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:${FRONTEND_TAG}
+    container_name: cashtrack-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - proxy
+      - internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+
+  backend:
+    image: ghcr.io/krystianschmidt/cashtrack/backend:${BACKEND_TAG}
+    container_name: cashtrack-backend # the name used in frontend/nginx.conf
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cashtrack
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+  db:
+    image: postgres:18-alpine
+    container_name: cashtrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cashtrack
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR}/db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cashtrack"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+    # Postgres starts as root, prepares its folder and then switches to its own user
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+  # Dumps the database at every start and every night at 02:30, and keeps two weeks of dumps.
+  # The backup of the server should pick up the folder "backup", not the live folder "db".
+  backup:
+    image: postgres:18-alpine
+    container_name: cashtrack-backup
+    restart: unless-stopped
+    stop_signal: SIGKILL # an unfinished dump is deleted at the next start
+    environment:
+      PGHOST: db
+      PGUSER: cashtrack
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      TZ: Europe/Berlin
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          rm -f /backup/*.part
+          file=/backup/cashtrack-$$(date +%Y-%m-%d-%H%M).dump
+          if pg_dump --format=custom --file="$$file.part"; then
+            mv "$$file.part" "$$file"
+            find /backup -name 'cashtrack-*.dump' -mtime +14 -delete
+          fi
+          now=$$(date +%s)
+          next=$$(date -d 02:30 +%s)
+          [ "$$next" -gt "$$now" ] || next=$$((next + 86400))
+          sleep $$((next - now))
+        done
+    healthcheck: # unhealthy when the newest dump is older than 25 hours
+      test: ["CMD-SHELL", "find /backup -name 'cashtrack-*.dump' -mmin -1500 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      start_period: 1m
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR}/backup:/backup
+    tmpfs:
+      - /var/lib/postgresql # keeps the image from creating an unused volume here
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
+networks:
+  # The network of the reverse proxy. Only the frontend is reachable from there.
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true
+  # A fixed subnet, so that a firewall on the server can allow it
+  internal:
+    ipam:
+      config:
+        - subnet: ${INTERNAL_SUBNET:-10.28.10.0/24}
