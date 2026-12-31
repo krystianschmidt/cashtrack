@@ -1,24 +1,22 @@
 import { NgModule } from '@angular/core';
-import {mapToCanActivate, PreloadAllModules, RouterModule, Routes} from '@angular/router';
-import {AuthGuard} from "./guards/auth.guard";
-import {LoginGuard} from "./guards/login.guard";
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+
+import { onlyIn } from './authentication/step.guard';
 
 const routes: Routes = [
   {
-    path: '',
-    loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule),
-    canActivate: mapToCanActivate([AuthGuard])
+    path: 'auth',
+    loadChildren: () => import('./authentication/authentication.module').then(m => m.AuthenticationModule),
   },
   {
-    path: 'auth',
-    loadChildren: () => import('./authentication/authentication.module').then( m => m.AuthenticationModule),
-    canActivate: mapToCanActivate([LoginGuard])
-  }
+    path: '',
+    loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule),
+    canActivate: [onlyIn('DONE')],
+  },
 ];
+
 @NgModule({
-  imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
-  ],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
+  exports: [RouterModule],
 })
 export class AppRoutingModule {}

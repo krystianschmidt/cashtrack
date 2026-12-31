@@ -1,38 +1,74 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AlertController, IonicModule, ModalController } from '@ionic/angular';
 
+import { EXPENSE } from '../../../../../../testing/samples';
+import { FinanceService } from '../../../../../services/finance.service';
 import { TransactionDetailComponent } from './transaction-detail.component';
 
 describe('TransactionDetailComponent', () => {
   let component: TransactionDetailComponent;
   let fixture: ComponentFixture<TransactionDetailComponent>;
+  let alerts: jasmine.SpyObj<AlertController>;
+  let modals: jasmine.SpyObj<ModalController>;
+  let finance: jasmine.SpyObj<FinanceService>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ TransactionDetailComponent ],
-      imports: [FormsModule, IonicModule.forRoot()]
+  beforeEach(async () => {
+    alerts = jasmine.createSpyObj('AlertController', ['create']);
+    modals = jasmine.createSpyObj('ModalController', ['create', 'dismiss']);
+    finance = jasmine.createSpyObj('FinanceService', ['deleteTransaction']);
+    await TestBed.configureTestingModule({
+      declarations: [TransactionDetailComponent],
+      imports: [IonicModule.forRoot()],
+      providers: [
+        { provide: AlertController, useValue: alerts },
+        { provide: ModalController, useValue: modals },
+        { provide: FinanceService, useValue: finance },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TransactionDetailComponent);
     component = fixture.componentInstance;
-    component.transaction = {
-      id: '1',
-      category: { label: 'Groceries', iconName: 'cart', color: '#00ff00' },
-      description: 'Weekly shopping',
-      amount: -42.5,
-      timestamp: new Date(2026, 0, 15, 18, 30)
-    };
+    fixture.componentRef.setInput('transaction', EXPENSE);
     fixture.detectChanges();
-  }));
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
-  it('should treat negative amounts as expenses', () => {
-    expect(component.isExpense).toBeTrue();
-    component.transaction.amount = 42.5;
-    expect(component.isExpense).toBeFalse();
+  /** A dialog that the user closes with this button. */
+  function dialog(role: string) {
+    return jasmine.createSpyObj('dialog', { present: Promise.resolve(), onDidDismiss: Promise.resolve({ role }) });
+  }
+
+  it('should show the transaction', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('-€42.50');
+    expect(text).toContain('Thursday, 15 January 2026');
+    expect(text).toContain('Expense');
+    expect(text).toContain('Groceries');
+    expect(text).toContain('Weekly shopping');
+  });
+
+  it('should remove the transaction after a confirmation', async () => {
+    alerts.create.and.resolveTo(dialog('destructive'));
+    await component.delete();
+
+    expect(finance.deleteTransaction).toHaveBeenCalledOnceWith('t1');
+    expect(modals.dismiss).toHaveBeenCalled();
+  });
+
+  it('should keep the transaction without a confirmation', async () => {
+    alerts.create.and.resolveTo(dialog('cancel'));
+    await component.delete();
+
+    expect(finance.deleteTransaction).not.toHaveBeenCalled();
+    expect(modals.dismiss).not.toHaveBeenCalled();
+  });
+
+  it('should close when the transaction has changed, because it shows the old one', async () => {
+    modals.create.and.resolveTo(dialog('cancel'));
+    await component.edit();
+    expect(modals.dismiss).not.toHaveBeenCalled();
+
+    modals.create.and.resolveTo(dialog('saved'));
+    await component.edit();
+    expect(modals.dismiss).toHaveBeenCalled();
   });
 });

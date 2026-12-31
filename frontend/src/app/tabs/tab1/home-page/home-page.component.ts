@@ -1,7 +1,6 @@
-import {Component, Input, OnInit, ViewChild} from '@angular/core';
-import {InfiniteScrollCustomEvent, IonInfiniteScroll} from "@ionic/angular";
-import {TransactionsService} from "../../../services/transactions/transactions.service";
-import {Transaction} from "../../../shared/components/transaction-list/transaction-card/transaction-card.model";
+import { Component, inject } from '@angular/core';
+
+import { FinanceService } from '../../../services/finance.service';
 
 @Component({
   selector: 'home-page',
@@ -9,28 +8,5 @@ import {Transaction} from "../../../shared/components/transaction-list/transacti
   styleUrls: ['./home-page.component.scss'],
 })
 export class HomePageComponent {
-  private _selectedMonth: number = 0;
-  @Input() set selectedMonth(value: number){
-    this._selectedMonth = value;
-
-    this.transactionService.getTransactions(this._selectedMonth, new Date().getFullYear());
-    this.transactionService.transactions$.subscribe(val => {
-      this.transactions = val;
-    })
-  }
-
-  get selectedMonth(){
-    return this._selectedMonth;
-  }
-
-  transactions: Transaction[] = [];
-
-  async ngOnInit() {
-  }
-
-
-  constructor(public transactionService: TransactionsService) {
-    this.selectedMonth = new Date().getMonth();
-  }
-
+  readonly finance = inject(FinanceService);
 }

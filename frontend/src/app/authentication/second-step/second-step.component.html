@@ -1,0 +1,41 @@
+<ion-content class="ion-padding">
+  <div *ngIf="session.recoveryCode; else enterCode" class="page">
+    <h1>Your recovery code</h1>
+    <p>It lets you in if you ever lose your authenticator app. You can only see it now, so keep it in a safe place.</p>
+    <h2 class="code">{{ session.recoveryCode }}</h2>
+    <ion-button expand="block" (click)="goOn()">I have saved it</ion-button>
+  </div>
+
+  <ng-template #enterCode>
+    <form #form="ngForm" (ngSubmit)="send()" class="page">
+      <ng-container *ngIf="session.setup as setup; else question">
+        <h1>Set up your second factor</h1>
+        <p>To log in, you need your password and a code from an authenticator app. Scan this QR code with the app:</p>
+        <qr-code [text]="setup.uri"></qr-code>
+        <p>
+          Is the app on this device? <a [href]="setup.uri">Open it</a> or enter the key
+          <span class="code">{{ setup.key }}</span>.
+        </p>
+      </ng-container>
+      <ng-template #question>
+        <h1>{{ recovering ? 'Lost your authenticator app?' : 'Second step' }}</h1>
+        <p *ngIf="recovering">Your recovery code lets you set up a new one. All other devices will be logged out.</p>
+      </ng-template>
+
+      <ion-item>
+        <ion-input *ngIf="!recovering" label="6-digit code of the app" labelPlacement="floating" name="code"
+                   [(ngModel)]="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}"
+                   maxlength="6" required></ion-input>
+        <ion-input *ngIf="recovering" label="Recovery code" labelPlacement="floating" name="recoveryCode"
+                   [(ngModel)]="code" autocomplete="off" autocapitalize="characters" required></ion-input>
+      </ion-item>
+
+      <ion-text *ngIf="error" color="danger"><p role="alert">{{ error }}</p></ion-text>
+      <ion-button type="submit" expand="block" [disabled]="form.invalid || busy">Continue</ion-button>
+      <ion-button *ngIf="!session.setup" expand="block" fill="clear" (click)="recovering = !recovering; code = ''">
+        {{ recovering ? 'Enter a code of the app' : 'Lost your authenticator app?' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancel()">Cancel</ion-button>
+    </form>
+  </ng-template>
+</ion-content>

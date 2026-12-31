@@ -1,44 +1,33 @@
-<form (ngSubmit)="registerClicked()" class="d-inline-flex justify-content-center w-100 mb-5">
+<ion-content class="ion-padding">
+  <form #form="ngForm" (ngSubmit)="register()" class="page">
+    <h1>Welcome!</h1>
+    <p>Already have an account? <a routerLink="/auth/login">Log in</a></p>
 
-  <div [formGroup]="formGroup" class="d-inline-grid w-75">
-
-    <span class="d-inline-grid py-4 display-3">
-      Welcome!
-      <span class="pt-4 h4">
-        Already have an account?
-        <a routerLink="/auth/login">Log in</a>
-      </span>
-    </span>
-
-
-    <label class="pt-4 h6">Name</label>
     <ion-item>
-      <ion-label>Name</ion-label>
-      <input placeholder="Enter name..." formControlName="name" required>
-      <ion-label *ngIf="formGroup.controls['name'].invalid">Must not be empty!</ion-label>
+      <ion-input label="Invitation code" labelPlacement="floating" name="invitation"
+                 [(ngModel)]="registration.invitation" autocomplete="off" autocapitalize="characters"
+                 required></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Name" labelPlacement="floating" name="name" [(ngModel)]="registration.name"
+                 autocomplete="name" maxlength="50" required></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Username" labelPlacement="floating" name="username" [(ngModel)]="registration.username"
+                 helperText="Letters and digits, with . _ - in between" autocomplete="username" autocapitalize="off"
+                 maxlength="20" pattern="[A-Za-z0-9]+([._\-][A-Za-z0-9]+)*" required></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Password" labelPlacement="floating" name="password" [(ngModel)]="registration.password"
+                 helperText="At least 12 characters, for example a few random words"
+                 [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" minlength="12"
+                 required></ion-input>
+      <ion-button slot="end" fill="clear" aria-label="Show password" (click)="showPassword = !showPassword">
+        <ion-icon slot="icon-only" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+      </ion-button>
     </ion-item>
 
-    <label class="pt-4 h6">Username</label>
-    <ion-item>
-      <ion-label>Username</ion-label>
-      <input placeholder="Enter username..." formControlName="username" maxlength="20" required>
-      <ion-label *ngIf="formGroup.controls['username'].hasError('required')">Must not be empty!</ion-label>
-      <ion-label *ngIf="formGroup.controls['username'].hasError('pattern')">Allowed characters: a-z 0-9 . - _</ion-label>
-      <ion-label *ngIf="!userAvailable">Username is already taken!</ion-label>
-    </ion-item>
-
-    <label class="pt-4 h6">Password</label>
-    <input-pwd class="d-inline-grid" type="new" (value)="user.password = $event" [securePasswordRegEx]="[pwdRegex]" #newPwd></input-pwd>
-
-    <label class="pt-4 h6">Repeat password</label>
-    <input-pwd class="d-inline-grid" type="repeat" [repeatedPwd]="newPwd.formControl.value" #repeatPwd></input-pwd>
-
-    <ion-button class="mt-5" type="submit"
-            [disabled]="isInvalid() || repeatPwd.formControl.invalid || newPwd.formControl.invalid">
-      Register
-    </ion-button>
-
-  </div>
-</form>
-
-
+    <ion-text *ngIf="error" color="danger"><p role="alert">{{ error }}</p></ion-text>
+    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy">Register</ion-button>
+  </form>
+</ion-content>

@@ -1,40 +1,35 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
+import { EXPENSE, INCOME } from '../../../../../testing/samples';
 import { TransactionCardComponent } from './transaction-card.component';
 
 describe('TransactionCardComponent', () => {
-  let component: TransactionCardComponent;
   let fixture: ComponentFixture<TransactionCardComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ TransactionCardComponent ],
-      imports: [IonicModule.forRoot()]
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [TransactionCardComponent],
+      imports: [IonicModule.forRoot()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TransactionCardComponent);
-    component = fixture.componentInstance;
-    component.transaction = {
-      id: '1',
-      category: { label: 'Groceries', iconName: 'cart', color: '#00ff00' },
-      description: 'Weekly shopping',
-      amount: -42.5,
-      timestamp: new Date(2026, 0, 15, 18, 30)
-    };
-    fixture.detectChanges();
-  }));
+  });
 
-  it('should show category, description and time', () => {
+  it('should show an expense', () => {
+    fixture.componentRef.setInput('transaction', EXPENSE);
+    fixture.detectChanges();
+
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Groceries');
     expect(text).toContain('Weekly shopping');
-    expect(text).toContain('18:30');
+    expect(fixture.nativeElement.querySelector('.danger').textContent).toContain('-€42.50');
   });
 
-  it('should mark expenses and incomes with different colors', () => {
-    expect(component.getAmountColor()).toBe('danger');
-    component.transaction.amount = 42.5;
-    expect(component.getAmountColor()).toBe('success');
+  it('should show an income in another color', () => {
+    fixture.componentRef.setInput('transaction', INCOME);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.success').textContent).toContain('€2,500.00');
   });
 });

@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" (click)="cancel()">
+        <ion-icon slot="start" name="chevron-back-outline"></ion-icon>
+        Cancel
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">{{ isExpense ? 'Expense' : 'Income' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [ngClass]="isExpense ? 'ion-content-expense' : 'ion-content-income'" class="ion-padding">
+  <form #form="ngForm" id="transaction-form" (ngSubmit)="confirm()">
+    <ion-input label="How much?" labelPlacement="stacked" name="amount" [(ngModel)]="amount" type="number"
+               inputmode="decimal" min="0.01" step="0.01" pattern="\d{1,10}(\.\d\d?)?" placeholder="0.00"
+               errorText="Enter an amount such as 12.50" required></ion-input>
+
+    <ion-list class="transaction-list ion-padding" *ngIf="finance.categories$ | async as categories">
+      <ion-item>
+        <ion-select label="Category" labelPlacement="stacked" name="category" [(ngModel)]="categoryId"
+                    placeholder="Select a category" required>
+          <ion-select-option *ngFor="let category of categories" [value]="category.id">
+            {{ category.name }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p *ngIf="categories.length === 0" class="ion-padding-horizontal">
+        There are no categories yet. You can create them in your profile.
+      </p>
+      <ion-item>
+        <ion-input label="Date" labelPlacement="stacked" name="date" [(ngModel)]="date" type="date"
+                   required></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Description" labelPlacement="stacked" name="description" [(ngModel)]="description"
+                   maxlength="200"></ion-input>
+      </ion-item>
+    </ion-list>
+  </form>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar class="ion-padding-horizontal">
+    <ion-button type="submit" form="transaction-form" expand="block" [disabled]="form.invalid || busy">
+      Confirm
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

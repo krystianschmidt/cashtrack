@@ -1,10 +1,6 @@
-<!-- src/app/shared/components/month-selector/month-selector.component.html -->
-<ion-item>
-  <ion-select
-    [(ngModel)]="selectedMonth"
-    (ionChange)="onMonthChange()"
-    placeholder="Select Month"
-    interface="popover">
-    <ion-select-option *ngFor="let month of months" [value]="month.value">{{ month.name }}</ion-select-option>
+<ion-item lines="none">
+  <ion-select aria-label="Month" interface="popover" [value]="finance.month$ | async"
+              (ionChange)="finance.month$.next($event.detail.value)">
+    <ion-select-option *ngFor="let month of months" [value]="month">{{ month | date: 'MMMM y' }}</ion-select-option>
   </ion-select>
 </ion-item>

@@ -4,15 +4,11 @@
       <ion-row class="ion-align-items-center">
         <ion-col class="d-flex">
           <ion-img class="ion-hide-md-down home-icon" src="../../assets/icon/cash-track-logo.svg"></ion-img>
-          <!--<ion-title class="ion-hide-md-down">Home</ion-title>-->
         </ion-col>
-        <ion-col class="d-flex ion-justify-content-center">
-          <select-month (monthChanged)="onMonthChanged($event)"></select-month>
+        <ion-col class="d-flex ion-justify-content-center" size="auto">
+          <select-month></select-month>
         </ion-col>
-        <ion-col class="ion-text-end">
-          <!--TODO: Add functionality to year-->
-          <ion-title>2023</ion-title>
-        </ion-col>
+        <ion-col></ion-col>
       </ion-row>
     </ion-grid>
   </ion-toolbar>
@@ -25,5 +21,5 @@
     </ion-toolbar>
   </ion-header>
 
-  <home-page [selectedMonth]="selectedMonth"></home-page>
+  <home-page></home-page>
 </ion-content>

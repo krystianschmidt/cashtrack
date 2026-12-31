@@ -1,24 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
+import { Tab4PageModule } from './tab4.module';
 import { Tab4Page } from './tab4.page';
 
 describe('Tab4Page', () => {
-  let component: Tab4Page;
-  let fixture: ComponentFixture<Tab4Page>;
-
-  beforeEach(async () => {
+  it('should render with everything in it', async () => {
     await TestBed.configureTestingModule({
-      declarations: [Tab4Page],
-      imports: [IonicModule.forRoot()]
+      imports: [Tab4PageModule, IonicModule.forRoot()],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Tab4Page);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(Tab4Page);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('budget-page budget-list')).toBeTruthy();
   });
 });

@@ -1,10 +1,11 @@
-import {Component, Input, OnInit, SimpleChanges, ViewChild} from '@angular/core';
-import { Transaction } from "./transaction-card/transaction-card.model";
-import {Filter} from "../../../tabs/tab2/components/filter-transaction-list/filter-transaction-list.model";
-import {TransactionsService} from "../../../services/transactions/transactions.service";
+import { Component, Input, OnChanges } from '@angular/core';
+
+import { Transaction } from '../../../models/transaction';
+import { toIsoDate } from '../../../services/finance.service';
+import { Filter } from '../../../tabs/tab2/components/filter-transaction-list/filter-transaction-list.model';
 
 interface TransactionGroup {
-  date: Date;
+  date: string;
   transactions: Transaction[];
 }
 
@@ -13,139 +14,56 @@ interface TransactionGroup {
   templateUrl: './transaction-list.component.html',
   styleUrls: ['./transaction-list.component.scss'],
 })
-export class TransactionListComponent implements OnInit {
-  @Input() selectedMonth: number;
-  @Input() filter: Filter = {
-    filterBy: 'all',
-    sortBy: 'newest',
-    category: null,
-  };
+export class TransactionListComponent implements OnChanges {
+  /** The newest first, as they come from the API. Null as long as they are unknown. */
+  @Input() transactions: Transaction[] | null = null;
+  @Input() filter: Filter = { filterBy: 'all', sortBy: 'newest', category: null };
 
-  transactionGroups: TransactionGroup[] = [];
-  unfilteredTransactions: Transaction[] = [];
+  groups: TransactionGroup[] = [];
 
-  @Input() set transactions(value: Transaction[]){
-    this.unfilteredTransactions = value;
-    this.transactionGroups = this.groupTransactionsByDate(this.unfilteredTransactions);
-  }
-
-  constructor(private transactionService: TransactionsService) {
-    this.selectedMonth = new Date().getMonth()+1;
-  }
-
-  ngOnInit() {
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['selectedMonth'] || changes['filter']) {
-      this.transactionGroups = this.groupTransactionsByDate(this.unfilteredTransactions);
-      this.applyFilter();
-    }
-  }
-
-  applyFilter() {
-    let filteredTransactions = [...this.unfilteredTransactions];
-
-    // Filter by type (income or expense)
-    if (this.filter.filterBy === 'income') {
-      filteredTransactions = filteredTransactions.filter(transaction => transaction.amount > 0);
-    } else if (this.filter.filterBy === 'expense') {
-      filteredTransactions = filteredTransactions.filter(transaction => transaction.amount < 0);
-    }
-
-
-
-    // Sort transactions
-    if (this.filter.sortBy === 'highest') {
-      filteredTransactions.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-    } else if (this.filter.sortBy === 'lowest') {
-      filteredTransactions.sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
-    } else if (this.filter.sortBy === 'newest') {
-      filteredTransactions.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-    } else if (this.filter.sortBy === 'oldest') {
-      filteredTransactions.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-    }
-
-    // Group transactions by date
-
-    if (this.filter.sortBy === 'highest' || this.filter.sortBy === 'lowest') {
-      // When sorting by highest expenses, don't group transactions
-      this.transactionGroups = filteredTransactions.map(transaction => ({ date: new Date(transaction.timestamp), transactions: [transaction] }));
-    } else {
-      this.transactionGroups = this.groupTransactionsByDate(filteredTransactions);
-    }
-  }
-
-  groupTransactionsByDate(transactions: Transaction[]): TransactionGroup[] {
-    const groups: TransactionGroup[] = [];
-
-    transactions = transactions.filter(transaction => new Date(transaction.timestamp).getMonth()+1 === this.selectedMonth);
-
-    if(this.filter.sortBy === 'newest')
-      // Sort the transactions by date in descending order
-      transactions.sort((a, b) => {
-        if (a.timestamp > b.timestamp) {
-          return -1;
-        } else if (a.timestamp < b.timestamp) {
-          return 1;
-        } else {
-          return 0;
-        }
-      });
-
-    transactions.forEach((transaction) => {
-      const date = new Date(transaction.timestamp);
-      date.setHours(0, 0, 0, 0); // Remove time from date
-
-      const groupIndex = groups.findIndex((group) => group.date.getTime() === date.getTime());
-
-      if (groupIndex !== -1) {
-        groups[groupIndex].transactions.push(transaction);
+  ngOnChanges() {
+    this.groups = [];
+    for (const transaction of this.sort(this.select(this.transactions ?? []))) {
+      const group = this.groups.at(-1);
+      if (group?.date === transaction.date) {
+        group.transactions.push(transaction);
       } else {
-        groups.push({ date, transactions: [transaction] });
+        this.groups.push({ date: transaction.date, transactions: [transaction] });
       }
-    });
-
-    return groups;
-  }
-
-  formatDate(date: Date) {
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
-
-    today.setHours(0, 0, 0, 0);
-    yesterday.setHours(0, 0, 0, 0);
-
-    if (date.getTime() === today.getTime()) {
-      return 'Today';
-    } else if (date.getTime() === yesterday.getTime()) {
-      return 'Yesterday';
-    } else {
-      const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
-      return new Intl.DateTimeFormat('de-DE', options).format(date);
     }
   }
 
-  onDeleteTransaction(transactionId: string) {
-    // Remove the transaction from unfilteredTransactions
-    this.unfilteredTransactions = this.unfilteredTransactions.filter(transaction => transaction.id !== transactionId);
-
-    // Remove the transaction from the transactionGroups
-    this.transactionGroups = this.transactionGroups.map(group => ({
-      date: group.date,
-      transactions: group.transactions.filter(transaction => transaction.id !== transactionId)
-    })).filter(group => group.transactions.length > 0);
-
-    // Regroup and filter the transactions
-    this.transactionGroups = this.groupTransactionsByDate(this.unfilteredTransactions);
-    this.applyFilter();
+  isToday(date: string): boolean {
+    return date === toIsoDate(new Date());
   }
 
-  loadMoreTransactions(event: Event) {
-    setTimeout(() => {
-      const infiniteScrollElement = event.target as HTMLIonInfiniteScrollElement;
-      infiniteScrollElement.complete().then(r => { }); // Mark the infinite scroll as complete
-    }, 1000);
+  isYesterday(date: string): boolean {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    return date === toIsoDate(yesterday);
+  }
+
+  private select(transactions: Transaction[]): Transaction[] {
+    switch (this.filter.filterBy) {
+      case 'income':
+        return transactions.filter(transaction => transaction.amount > 0);
+      case 'expense':
+        return transactions.filter(transaction => transaction.amount < 0);
+      default:
+        return transactions;
+    }
+  }
+
+  private sort(transactions: Transaction[]): Transaction[] {
+    switch (this.filter.sortBy) {
+      case 'highest':
+        return [...transactions].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+      case 'lowest':
+        return [...transactions].sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
+      case 'oldest':
+        return [...transactions].reverse();
+      default:
+        return transactions;
+    }
   }
 }

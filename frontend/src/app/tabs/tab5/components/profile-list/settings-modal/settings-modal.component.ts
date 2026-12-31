@@ -1,7 +1,6 @@
 //settings-modal.component.ts
 import {Component, Input, OnInit} from '@angular/core';
 import {IonRouterOutlet, ModalController, NavController} from "@ionic/angular";
-import {CategorysModalComponent} from "../categorys-modal/categorys-modal.component";
 import {NavLinkComponent} from "../../../../../shared/components/nav-link/nav-link.component";
 import {CurrencyModalComponent} from "./currency-modal/currency-modal.component";
 import {LanguageModalComponent} from "./language-modal/language-modal.component";

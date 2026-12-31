@@ -1,36 +1,38 @@
 <ion-grid [fixed]="true">
-  <ion-row>
-    <ion-col>
-      <ion-row class="ion-justify-content-center"><h2><strong>+300€</strong></h2></ion-row>
-      <ion-row class="ion-justify-content-center"><p>Account Balance</p></ion-row>
-    </ion-col>
-  </ion-row>
+  <ng-container *ngIf="finance.report$ | async as report">
+    <ion-row>
+      <ion-col class="ion-text-center">
+        <h2><strong>{{ report.balance | currency: 'EUR' }}</strong></h2>
+        <p>Balance</p>
+      </ion-col>
+    </ion-row>
 
-  <ion-row class="ion-justify-content-center">
-    <ion-col size="auto">
-      <ion-row id="incomes-element" class="ion-align-items-center">
-        <ion-col size="auto">
-          <ion-icon name="trending-up-outline"></ion-icon>
-        </ion-col>
-        <ion-col size="auto">
-          <ion-row>Incomes</ion-row>
-          <ion-row><strong>3000€</strong></ion-row>
-        </ion-col>
-      </ion-row>
-    </ion-col>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="auto">
+        <ion-row id="incomes-element" class="ion-align-items-center">
+          <ion-col size="auto">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </ion-col>
+          <ion-col size="auto">
+            <ion-row>Income</ion-row>
+            <ion-row><strong>{{ report.income | currency: 'EUR' }}</strong></ion-row>
+          </ion-col>
+        </ion-row>
+      </ion-col>
 
-    <ion-col size="auto">
-      <ion-row id="expenses-element" class="ion-align-items-center">
-        <ion-col size="auto">
-          <ion-icon name="trending-down-outline"></ion-icon>
-        </ion-col>
-        <ion-col size="auto">
-          <ion-row>Expenses</ion-row>
-          <ion-row><strong>300€</strong></ion-row>
-        </ion-col>
-      </ion-row>
-    </ion-col>
-  </ion-row>
+      <ion-col size="auto">
+        <ion-row id="expenses-element" class="ion-align-items-center">
+          <ion-col size="auto">
+            <ion-icon name="trending-down-outline"></ion-icon>
+          </ion-col>
+          <ion-col size="auto">
+            <ion-row>Expenses</ion-row>
+            <ion-row><strong>{{ report.expenses | currency: 'EUR' }}</strong></ion-row>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+  </ng-container>
 
   <!--<ion-row> TODO: Add the Diagram
     <div>Diagram for the settet values</div>
@@ -51,13 +53,10 @@
   </ion-row>-->
 
   <ion-row>
-    <h5>Recent Transaction</h5>
+    <h5>Transactions</h5>
   </ion-row>
 
   <ion-row>
-    <transaction-list class="w-100"
-                      [transactions]="transactions"
-                      [selectedMonth]="selectedMonth"
-    ></transaction-list>
+    <transaction-list class="w-100" [transactions]="finance.transactions$ | async"></transaction-list>
   </ion-row>
 </ion-grid>

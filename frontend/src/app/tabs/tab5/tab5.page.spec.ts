@@ -1,24 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { TestBed } from '@angular/core/testing';
+import { IonicModule, IonRouterOutlet } from '@ionic/angular';
 
+import { Tab5PageModule } from './tab5.module';
 import { Tab5Page } from './tab5.page';
 
 describe('Tab5Page', () => {
-  let component: Tab5Page;
-  let fixture: ComponentFixture<Tab5Page>;
-
-  beforeEach(async () => {
+  it('should render with everything in it', async () => {
     await TestBed.configureTestingModule({
-      declarations: [Tab5Page],
-      imports: [IonicModule.forRoot()]
+      imports: [Tab5PageModule, IonicModule.forRoot()],
+      providers: [{ provide: IonRouterOutlet, useValue: {} }],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Tab5Page);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(Tab5Page);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('profile-page profile-list')).toBeTruthy();
   });
 });

@@ -1,55 +1,24 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {Transaction} from "./transaction-card.model";
-import {TransactionDetailComponent} from "./transaction-detail/transaction-detail.component";
-import {ModalController} from "@ionic/angular";
+import { Component, inject, Input } from '@angular/core';
+import { ModalController } from '@ionic/angular';
+
+import { Transaction } from '../../../../models/transaction';
+import { TransactionDetailComponent } from './transaction-detail/transaction-detail.component';
 
 @Component({
   selector: 'transaction-card',
   templateUrl: './transaction-card.component.html',
   styleUrls: ['./transaction-card.component.scss'],
 })
-export class TransactionCardComponent  implements OnInit {
+export class TransactionCardComponent {
+  @Input({ required: true }) transaction!: Transaction;
 
-  @Input() transaction!: Transaction;
-  @Output() transactionDeleted = new EventEmitter<string>();
-
-  constructor(private modalController: ModalController) {
-  }
-
-  ngOnInit() {
-  }
-
-  getAmountColor() {
-    if (this.transaction) {
-      return this.transaction.amount >= 0 ? 'success' : 'danger';
-    }
-    return '';
-  }
-
-  formatDate(date?: Date) {
-    if (!date) {
-      return '';
-    }
-    const options: Intl.DateTimeFormatOptions = {hour: '2-digit', minute: '2-digit'};
-    return new Intl.DateTimeFormat('de-DE', options).format(date);
-  }
+  private readonly modals = inject(ModalController);
 
   async openTransactionDetails() {
-    const modal = await this.modalController.create({
+    const modal = await this.modals.create({
       component: TransactionDetailComponent,
-      componentProps: {
-        transaction: this.transaction,
-      },
+      componentProps: { transaction: this.transaction },
     });
-
-    // Listen for the deleteTransaction event
-    modal.onDidDismiss().then((result) => {
-      if (result.data && result.data.transactionId) {
-        // Emit the transactionDeleted event when the deleteTransaction event is triggered
-        this.transactionDeleted.emit(result.data.transactionId);
-      }
-    });
-
-    return await modal.present();
+    await modal.present();
   }
 }

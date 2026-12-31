@@ -1,36 +1,23 @@
-import { Component } from '@angular/core';
-import {IonRouterOutlet, ModalController} from "@ionic/angular";
-import {NavLinkComponent} from "../shared/components/nav-link/nav-link.component";
-import {AddTransactionPageComponent} from "./add-transaction-page/add-transaction-page.component";
+import { Component, inject } from '@angular/core';
+import { IonRouterOutlet, ModalController } from '@ionic/angular';
+
+import { AddTransactionPageComponent } from '../shared/components/add-transaction-page/add-transaction-page.component';
 
 @Component({
   selector: 'tabs',
   templateUrl: 'tabs.page.html',
-  styleUrls: ['tabs.page.scss']
+  styleUrls: ['tabs.page.scss'],
 })
 export class TabsPage {
-  add_incomes = AddTransactionPageComponent;
-  add_expenses: any;
-  tabs = TabsPage;
+  private readonly modals = inject(ModalController);
+  private readonly routerOutlet = inject(IonRouterOutlet);
 
-  constructor(
-    private modalController: ModalController,
-    private routerOutlet: IonRouterOutlet
-  ) {}
-
-  async presentAddTransactionModal(isExpense: boolean) {
-    const modal = await this.modalController.create({
+  async addTransaction(isExpense: boolean) {
+    const modal = await this.modals.create({
       presentingElement: this.routerOutlet.nativeEl,
-      component: NavLinkComponent,
-      componentProps: {
-        component: AddTransactionPageComponent,
-        params: {
-          isExpense: isExpense
-        }
-      },
+      component: AddTransactionPageComponent,
+      componentProps: { isExpense },
     });
-
     await modal.present();
   }
-
 }

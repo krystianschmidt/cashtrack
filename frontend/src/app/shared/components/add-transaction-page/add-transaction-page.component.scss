@@ -1,0 +1,22 @@
+.transaction-list{
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--ion-background-color);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+form > ion-input{
+  --highlight-color-focused: currentColor;
+  --highlight-color-valid: currentColor;
+  --highlight-color-invalid: currentColor;
+}
+
+.ion-content-expense{
+  --background: var(--ion-color-danger);
+}
+.ion-content-income{
+  --background: var(--ion-color-success);
+}
