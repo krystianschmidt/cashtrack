@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
 import { EXPENSE, INCOME } from '../../../../testing/samples';
+import { Filter, NO_FILTER } from '../../../models/filter';
 import { Transaction } from '../../../models/transaction';
 import { toIsoDate } from '../../../services/finance.service';
 import { SharedModule } from '../../shared.module';
@@ -26,8 +27,8 @@ describe('TransactionListComponent', () => {
     fixture.detectChanges();
   }
 
-  function descriptions(filterBy: 'all' | 'income' | 'expense', sortBy: 'newest' | 'oldest' | 'highest' | 'lowest') {
-    fixture.componentRef.setInput('filter', { filterBy, sortBy, category: null });
+  function descriptions(filter: Partial<Filter>) {
+    fixture.componentRef.setInput('filter', { ...NO_FILTER, ...filter });
     fixture.detectChanges();
     return component.groups.flatMap(group => group.transactions).map(transaction => transaction.description);
   }
@@ -54,10 +55,13 @@ describe('TransactionListComponent', () => {
   it('should sort and filter', () => {
     show([second, EXPENSE, INCOME]);
 
-    expect(descriptions('all', 'oldest')).toEqual(['January', 'Weekly shopping', 'Bread']);
-    expect(descriptions('all', 'highest')).toEqual(['January', 'Weekly shopping', 'Bread']);
-    expect(descriptions('expense', 'lowest')).toEqual(['Bread', 'Weekly shopping']);
-    expect(descriptions('income', 'newest')).toEqual(['January']);
+    expect(descriptions({ sortBy: 'oldest' })).toEqual(['January', 'Weekly shopping', 'Bread']);
+    expect(descriptions({ sortBy: 'highest' })).toEqual(['January', 'Weekly shopping', 'Bread']);
+    expect(descriptions({ filterBy: 'expense', sortBy: 'lowest' })).toEqual(['Bread', 'Weekly shopping']);
+    expect(descriptions({ filterBy: 'income' })).toEqual(['January']);
+    expect(descriptions({ category: INCOME.category.id })).toEqual(['January']);
+    expect(descriptions({ category: INCOME.category.id, filterBy: 'expense' })).toEqual([]);
+    expect(fixture.nativeElement.textContent).toContain('No transaction matches the filter');
   });
 
   it('should say that there are none, but only when it is known', () => {

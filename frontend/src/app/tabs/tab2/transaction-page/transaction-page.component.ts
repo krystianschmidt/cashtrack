@@ -1,9 +1,9 @@
 import { Component, inject, Input, ViewChild } from '@angular/core';
 import { IonModal } from '@ionic/angular';
 
+import { NO_FILTER } from '../../../models/filter';
 import { CategoryReport, Report } from '../../../models/report';
 import { FinanceService } from '../../../services/finance.service';
-import { Filter } from '../components/filter-transaction-list/filter-transaction-list.model';
 
 @Component({
   selector: 'transaction-page',
@@ -12,7 +12,7 @@ import { Filter } from '../components/filter-transaction-list/filter-transaction
 })
 export class TransactionPageComponent {
   @ViewChild(IonModal) modal!: IonModal;
-  @Input() filter: Filter = { filterBy: 'all', sortBy: 'newest', category: null };
+  @Input() filter = NO_FILTER;
 
   readonly finance = inject(FinanceService);
 

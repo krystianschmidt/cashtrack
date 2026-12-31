@@ -6,12 +6,13 @@
       </ion-label>
     </ion-item-divider>
     <ion-item-group>
-      <transaction-card *ngFor="let transaction of group.transactions" [transaction]="transaction"
-                        class="pointer"></transaction-card>
+      <transaction-card *ngFor="let transaction of group.transactions" [transaction]="transaction"></transaction-card>
     </ion-item-group>
   </ng-container>
 </ion-list>
 
 <p class="ion-padding" *ngIf="transactions && groups.length === 0">
-  <ion-text color="medium">No transactions in this month.</ion-text>
+  <ion-text color="medium">
+    {{ transactions.length === 0 ? 'No transactions in this month.' : 'No transaction matches the filter.' }}
+  </ion-text>
 </p>
