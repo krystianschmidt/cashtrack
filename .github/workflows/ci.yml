@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 25
           cache: maven
       - name: Test
         working-directory: backend
@@ -165,7 +165,8 @@ jobs:
       - name: Smoke test
         run: |
           address=$(docker inspect --format "{{(index .NetworkSettings.Networks \"$PROXY_NETWORK\").IPAddress}}" cashtrack-frontend)
-          deploy/smoke-test.sh "http://$address:8080"
+          invitation=$(docker logs cashtrack-backend 2>&1 | grep --only-matching --perl-regexp 'invitation code \K\S+')
+          deploy/smoke-test.py "http://$address:8080" "$invitation"
       - name: Show logs
         if: failure()
         run: docker compose logs
