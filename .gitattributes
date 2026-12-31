@@ -1,4 +1,5 @@
 # LF everywhere, because the Linux images are built from this working tree
 * text=auto eol=lf
 *.bat text eol=crlf
-*.cmd text eol=crlf
+# Dependabot updates this script and keeps its Windows line endings
+*.cmd -text
