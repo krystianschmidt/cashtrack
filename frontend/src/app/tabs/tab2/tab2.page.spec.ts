@@ -1,24 +1,17 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
+import { Tab2PageModule } from './tab2.module';
 import { Tab2Page } from './tab2.page';
 
 describe('Tab2Page', () => {
-  let component: Tab2Page;
-  let fixture: ComponentFixture<Tab2Page>;
-
-  beforeEach(async () => {
+  it('should render with everything in it', async () => {
     await TestBed.configureTestingModule({
-      declarations: [Tab2Page],
-      imports: [IonicModule.forRoot()]
+      imports: [Tab2PageModule, IonicModule.forRoot()],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Tab2Page);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(Tab2Page);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('transaction-page transaction-list')).toBeTruthy();
   });
 });

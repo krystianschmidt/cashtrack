@@ -1,15 +1,15 @@
-import {NgModule, ViewChild} from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import {IonicModule, IonRouterOutlet} from '@ionic/angular';
+import { IonicModule } from '@ionic/angular';
 
 import { Tab5PageRoutingModule } from './tab5-routing.module';
 
 import { Tab5Page } from './tab5.page';
 import {ProfilePageComponent} from "./profile-page/profile-page.component";
 import {ProfileListComponent} from "./components/profile-list/profile-list.component";
-import {CategorysModalComponent} from "./components/profile-list/categorys-modal/categorys-modal.component";
+import {CategoriesModalComponent} from "./components/profile-list/categories-modal/categories-modal.component";
 import {SettingsModalComponent} from "./components/profile-list/settings-modal/settings-modal.component";
 import {CurrencyModalComponent} from "./components/profile-list/settings-modal/currency-modal/currency-modal.component";
 import {LanguageModalComponent} from "./components/profile-list/settings-modal/language-modal/language-modal.component";
@@ -23,13 +23,13 @@ import {HelpModalComponent} from "./components/profile-list/settings-modal/help-
 import {ExportDataModalComponent} from "./components/profile-list/export-data-modal/export-data-modal.component";
 import {
   CreateCategoryModalComponent
-} from "./components/profile-list/categorys-modal/create-category-modal/create-category-modal.component";
+} from "./components/profile-list/categories-modal/create-category-modal/create-category-modal.component";
 import {
   IconPickerComponent
-} from "./components/profile-list/categorys-modal/create-category-modal/icon-picker/icon-picker.component";
+} from "./components/profile-list/categories-modal/create-category-modal/icon-picker/icon-picker.component";
 import {
   ColorPickerComponent
-} from "./components/profile-list/categorys-modal/create-category-modal/color-picker/color-picker.component";
+} from "./components/profile-list/categories-modal/create-category-modal/color-picker/color-picker.component";
 
 
 @NgModule({
@@ -44,7 +44,7 @@ import {
     ExportDataModalComponent,
     ProfilePageComponent,
     ProfileListComponent,
-    CategorysModalComponent,
+    CategoriesModalComponent,
     SettingsModalComponent,
     CurrencyModalComponent,
     LanguageModalComponent,

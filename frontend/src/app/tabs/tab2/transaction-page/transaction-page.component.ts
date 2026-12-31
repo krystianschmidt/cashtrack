@@ -1,52 +1,33 @@
-import {Component, Input, OnInit, ViewChild} from '@angular/core';
-import {TransactionListComponent} from "../../../shared/components/transaction-list/transaction-list.component";
-import {Filter} from "../components/filter-transaction-list/filter-transaction-list.model";
-import {TransactionsService} from "../../../services/transactions/transactions.service";
-import {Transaction} from "../../../shared/components/transaction-list/transaction-card/transaction-card.model";
-import {IonModal} from "@ionic/angular";
+import { Component, inject, Input, ViewChild } from '@angular/core';
+import { IonModal } from '@ionic/angular';
+
+import { CategoryReport, Report } from '../../../models/report';
+import { FinanceService } from '../../../services/finance.service';
+import { Filter } from '../components/filter-transaction-list/filter-transaction-list.model';
 
 @Component({
   selector: 'transaction-page',
   templateUrl: './transaction-page.component.html',
   styleUrls: ['./transaction-page.component.scss'],
 })
-export class TransactionPageComponent  implements OnInit {
-  private _selectedMonth: number;
+export class TransactionPageComponent {
   @ViewChild(IonModal) modal!: IonModal;
+  @Input() filter: Filter = { filterBy: 'all', sortBy: 'newest', category: null };
 
-  @Input() set selectedMonth(value: number){
-    this._selectedMonth = value;
+  readonly finance = inject(FinanceService);
 
-    this.transactionService.getTransactions(this._selectedMonth, new Date().getFullYear());
-    this.transactionService.transactions$.subscribe(val => {
-      this.transactions = val;
-    })
+  /** The category with the highest income or expenses, if there are any. */
+  biggest(kind: 'income' | 'expenses', report: Report): CategoryReport | undefined {
+    return report.categories
+      .filter(category => category[kind] > 0)
+      .sort((a, b) => b[kind] - a[kind])[0];
   }
 
-  get selectedMonth(){
-    return this._selectedMonth;
+  overBudget(report: Report): CategoryReport[] {
+    return report.categories.filter(category => category.budgetExceeded);
   }
-
-  @Input() filter: Filter = {
-    filterBy: 'all',
-    sortBy: 'newest',
-    category: null,
-  };
-
-  transactions: Transaction[] = [];
-
-
-  constructor(public transactionService: TransactionsService) {
-    this._selectedMonth = new Date().getMonth()+1;
-  }
-
-  async ngOnInit() {
-
-  }
-
 
   cancel() {
     this.modal.dismiss(null, 'cancel');
   }
 }
-

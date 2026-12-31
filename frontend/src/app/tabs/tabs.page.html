@@ -29,15 +29,15 @@
 </ion-tabs>
 
 <ion-fab slot="fixed" vertical="bottom" horizontal="center">
-  <ion-fab-button>
+  <ion-fab-button aria-label="Add a transaction">
     <ion-icon name="add"></ion-icon>
   </ion-fab-button>
   <ion-fab-list side="top">
-      <ion-fab-button color="danger" (click)="presentAddTransactionModal(true)">
-        <ion-icon name="trending-down-outline"></ion-icon>
-      </ion-fab-button>
-      <ion-fab-button color="success" (click)="presentAddTransactionModal(false)">
-        <ion-icon name="trending-up-outline"></ion-icon>
-      </ion-fab-button>
+    <ion-fab-button color="danger" aria-label="Add an expense" (click)="addTransaction(true)">
+      <ion-icon name="trending-down-outline"></ion-icon>
+    </ion-fab-button>
+    <ion-fab-button color="success" aria-label="Add an income" (click)="addTransaction(false)">
+      <ion-icon name="trending-up-outline"></ion-icon>
+    </ion-fab-button>
   </ion-fab-list>
 </ion-fab>

@@ -1,12 +1,14 @@
 <ion-card>
-  <ion-card-header>
-    <ion-card-title>{{category.label}}</ion-card-title>
-    <ion-button (click)="onDeleteTransaction()">Delete</ion-button>
-  </ion-card-header>
-
-  <ion-card-content>
-    <div>Amount {{category.budget?.amount || 'no data'}}</div>
-    <div>Used Amount {{category.budget?.usedAmount || 'no data'}}</div>
-    <div>Exceeded {{category.budget?.isExceeded || 'no data'}}</div>
-  </ion-card-content>
+  <ion-item lines="none">
+    <ion-icon slot="start" [name]="budget.category.icon" [style.color]="budget.category.color"></ion-icon>
+    <ion-label>
+      <h2>{{ budget.category.name }}</h2>
+      <p>{{ budget.expenses | currency: 'EUR' }} of {{ budget.category.budget | currency: 'EUR' }}</p>
+    </ion-label>
+    <ion-button slot="end" fill="clear" color="danger" aria-label="Remove the budget" (click)="delete()">
+      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+    </ion-button>
+  </ion-item>
+  <ion-progress-bar [value]="budget.expenses / budget.category.budget!"
+                    [color]="budget.budgetExceeded ? 'danger' : 'primary'"></ion-progress-bar>
 </ion-card>

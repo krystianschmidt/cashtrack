@@ -1,30 +1,20 @@
-import {Component, Input, OnInit} from '@angular/core';
-import {Category} from "../../../../tab5/components/profile-list/categorys-modal/categorys-modal.model";
-import {Budget} from "./budget.model";
-import {TransactionsService} from "../../../../../services/transactions/transactions.service";
-import {CategorysService} from "../../../../../services/categories/categorys.service";
+import { Component, inject, Input } from '@angular/core';
+
+import { CategoryReport } from '../../../../../models/report';
+import { FinanceService } from '../../../../../services/finance.service';
 
 @Component({
   selector: 'budget-card',
   templateUrl: './budget-card.component.html',
   styleUrls: ['./budget-card.component.scss'],
 })
-export class BudgetCardComponent  implements OnInit {
-  @Input() category!: Category;
+export class BudgetCardComponent {
+  @Input({ required: true }) budget!: CategoryReport;
 
+  private readonly finance = inject(FinanceService);
 
-  constructor(private categorysService: CategorysService) {
-  }
-
-  ngOnInit() {
-  }
-
-  onDeleteTransaction() {
-
-    if (this.category.id) {
-      this.categorysService.deleteBudget(this.category.id);
-    } else {
-      console.error("Category has no id");
-    }
+  /** Only removes the budget, not the category. */
+  delete() {
+    return this.finance.updateCategory({ ...this.budget.category, budget: null });
   }
 }

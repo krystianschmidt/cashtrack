@@ -1,35 +1,25 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {TransactionCardComponent} from "./components/transaction-list/transaction-card/transaction-card.component";
-import {IonicModule} from "@ionic/angular";
-import {FormsModule} from "@angular/forms";
-import {SelectMonthComponent} from "./components/select-month/select-month.component";
-import {NavLinkComponent} from "./components/nav-link/nav-link.component";
-import {TransactionListComponent} from "./components/transaction-list/transaction-list.component";
-import {
-  TransactionDetailComponent
-} from "./components/transaction-list/transaction-card/transaction-detail/transaction-detail.component";
+import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IonicModule } from '@ionic/angular';
 
-
+import { AddTransactionPageComponent } from './components/add-transaction-page/add-transaction-page.component';
+import { NavLinkComponent } from './components/nav-link/nav-link.component';
+import { SelectMonthComponent } from './components/select-month/select-month.component';
+import { TransactionCardComponent } from './components/transaction-list/transaction-card/transaction-card.component';
+import { TransactionDetailComponent } from './components/transaction-list/transaction-card/transaction-detail/transaction-detail.component';
+import { TransactionListComponent } from './components/transaction-list/transaction-list.component';
 
 @NgModule({
   declarations: [
-    TransactionCardComponent,
-    TransactionListComponent,
-    SelectMonthComponent,
+    AddTransactionPageComponent,
     NavLinkComponent,
-    TransactionDetailComponent
-  ],
-  exports: [
-    TransactionCardComponent,
     SelectMonthComponent,
-    TransactionListComponent
+    TransactionCardComponent,
+    TransactionDetailComponent,
+    TransactionListComponent,
   ],
-  imports: [
-    IonicModule,
-    CommonModule,
-    FormsModule,
-    IonicModule
-  ]
+  exports: [SelectMonthComponent, TransactionListComponent],
+  imports: [CommonModule, FormsModule, IonicModule],
 })
-export class SharedModule { }
+export class SharedModule {}

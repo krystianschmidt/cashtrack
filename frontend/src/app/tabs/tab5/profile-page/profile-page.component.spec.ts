@@ -1,24 +1,23 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 
+import { AuthenticationService } from '../../../services/authentication.service';
 import { ProfilePageComponent } from './profile-page.component';
 
 describe('ProfilePageComponent', () => {
-  let component: ProfilePageComponent;
-  let fixture: ComponentFixture<ProfilePageComponent>;
-
-  beforeEach(waitForAsync(() => {
+  it('should show who is signed in', () => {
     TestBed.configureTestingModule({
-      declarations: [ ProfilePageComponent ],
-      imports: [IonicModule.forRoot()]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ProfilePageComponent);
-    component = fixture.componentInstance;
+      declarations: [ProfilePageComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    });
+    TestBed.inject(AuthenticationService).session = {
+      step: 'DONE',
+      user: { username: 'jane', name: 'Jane Doe', admin: false },
+    };
+    const fixture = TestBed.createComponent(ProfilePageComponent);
     fixture.detectChanges();
-  }));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('jane');
+    expect(fixture.nativeElement.textContent).toContain('Jane Doe');
   });
 });

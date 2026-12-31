@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" aria-label="Back" (click)="cancel()">
+        <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">Categories</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ng-container *ngIf="finance.categories$ | async as categories">
+    <ion-list *ngIf="categories.length > 0; else noCategories" class="border-round">
+      <ion-item *ngFor="let category of categories">
+        <ion-icon [name]="category.icon" slot="start" [style.color]="category.color"></ion-icon>
+        <ion-label>{{ category.name }}</ion-label>
+        <ion-button fill="clear" slot="end" aria-label="Edit" (click)="openCategory(category)">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" slot="end" color="danger" aria-label="Remove"
+                    (click)="finance.deleteCategory(category.id)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #noCategories>
+      <p class="ion-text-center">
+        <ion-text color="medium">There are no categories yet.</ion-text>
+      </p>
+    </ng-template>
+  </ng-container>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button aria-label="Create a category" (click)="openCategory()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

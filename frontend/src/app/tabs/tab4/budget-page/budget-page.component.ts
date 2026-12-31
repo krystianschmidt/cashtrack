@@ -1,52 +1,37 @@
-import {Component, Input, OnInit, ViewChild} from '@angular/core';
-import {Category} from "../../tab5/components/profile-list/categorys-modal/categorys-modal.model";
-import {CategorysService} from "../../../services/categories/categorys.service";
-import {IonModal} from "@ionic/angular";
+import { Component, inject, ViewChild } from '@angular/core';
+import { IonModal } from '@ionic/angular';
+
+import { Category } from '../../../models/category';
+import { FinanceService } from '../../../services/finance.service';
 
 @Component({
   selector: 'budget-page',
   templateUrl: './budget-page.component.html',
   styleUrls: ['./budget-page.component.scss'],
 })
-export class BudgetPageComponent  implements OnInit {
-
-  @Input() selectedMonth: number;
-  selectedCategory?: Category;
+export class BudgetPageComponent {
   @ViewChild(IonModal) modal!: IonModal;
+  category?: Category;
+  budget: number | null = null;
 
-  categories$ = this.categorysService.categories$;
+  readonly finance = inject(FinanceService);
 
-
-  constructor(public categorysService: CategorysService) {
-    this.selectedMonth = new Date().getMonth();
+  selectCategory(category: Category) {
+    this.category = category;
+    this.budget = category.budget;
   }
 
-  cancel(){
-    this.modal.dismiss(null, 'cancel');
+  async saveBudget() {
+    await this.finance.updateCategory({ ...this.category!, budget: this.budget });
+    await this.modal.dismiss();
   }
 
-  ngOnInit() {
-    if(!(this.categorysService.categories?.length > 0))
-      this.categorysService.getCategories()
-
-    this.categories$.subscribe()
+  cancel() {
+    return this.modal.dismiss(null, 'cancel');
   }
 
-  saveBudget() {
-    //open modal
-    if(this.selectedCategory && this.selectedCategory.id && this.selectedCategory.budget)
-      this.categorysService.addBudget(this.selectedCategory.id, this.selectedCategory.budget).then(() => {
-        this.modal.dismiss()
-      });
+  reset() {
+    this.category = undefined;
+    this.budget = null;
   }
-
-  selectCategory(e: any){
-    let category = e.detail.value;
-    if(!category.budget)
-      category.budget = {
-        amount: 0
-      }
-    this.selectedCategory = category;
-  }
-
 }
