@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { EXPENSE, GROCERIES, INCOME, REPORT } from '../../testing/samples';
-import { FinanceService, toIsoDate } from './finance.service';
+import { addMonths, FinanceService, toIsoDate } from './finance.service';
 
 describe('FinanceService', () => {
   let finance: FinanceService;
@@ -41,6 +41,28 @@ describe('FinanceService', () => {
     expect(received).toEqual([null, REPORT]);
   });
 
+  it('should show the month of a saved transaction', async () => {
+    finance.transactions$.subscribe();
+    api.expectOne('/api/transactions?month=2026-01').flush([]);
+
+    const { category, date, amount, description } = { ...EXPENSE, date: '2025-11-30' };
+    const change = finance.updateTransaction('t1', { categoryId: category.id, date, amount, description });
+    api.expectOne({ method: 'PUT', url: '/api/transactions/t1' }).flush(EXPENSE);
+    await change;
+
+    expect(finance.month$.value).toBe('2025-11');
+    api.expectOne('/api/transactions?month=2025-11').flush([]);
+  });
+
+  it('should stay in the month after other changes', async () => {
+    const change = finance.deleteTransaction('t1');
+    finance.month$.next('2026-02');
+    api.expectOne({ method: 'DELETE', url: '/api/transactions/t1' }).flush(null);
+    await change;
+
+    expect(finance.month$.value).toBe('2026-02');
+  });
+
   it('should drop the data after a failed request and load it with the next one', () => {
     const received: unknown[] = [];
     finance.report$.subscribe(report => received.push(report));
@@ -71,6 +93,14 @@ describe('FinanceService', () => {
 
     expect(received).toBeUndefined();
     api.expectOne('/api/categories').flush([]);
+  });
+});
+
+describe('addMonths', () => {
+  it('should go over the turn of the year in both directions', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2026-01', -1)).toBe('2025-12');
+    expect(addMonths('2026-05', -24)).toBe('2024-05');
   });
 });
 

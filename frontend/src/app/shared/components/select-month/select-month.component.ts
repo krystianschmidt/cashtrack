@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
+import { map } from 'rxjs';
 
-import { FinanceService, toIsoDate } from '../../../services/finance.service';
+import { addMonths, FinanceService, toIsoDate } from '../../../services/finance.service';
 
 /** Sets the month for all pages. */
 @Component({
@@ -10,9 +11,15 @@ import { FinanceService, toIsoDate } from '../../../services/finance.service';
 })
 export class SelectMonthComponent {
   readonly finance = inject(FinanceService);
-  /** The last two years, such as 2026-12, the newest first. */
-  readonly months = Array.from({ length: 24 }, (_, monthsAgo) => {
-    const now = new Date();
-    return toIsoDate(new Date(now.getFullYear(), now.getMonth() - monthsAgo)).slice(0, 7);
-  });
+
+  /** The last two years and the selected month, such as 2026-12, the newest first. */
+  readonly months$ = this.finance.month$.pipe(map(selected => {
+    const thisMonth = toIsoDate(new Date()).slice(0, 7);
+    const months = Array.from({ length: 24 }, (_, monthsAgo) => addMonths(thisMonth, -monthsAgo));
+    return months.includes(selected) ? months : [...months, selected].sort().reverse();
+  }));
+
+  move(months: number) {
+    this.finance.month$.next(addMonths(this.finance.month$.value, months));
+  }
 }
