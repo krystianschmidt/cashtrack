@@ -18,6 +18,7 @@ WORKDIR /app
 COPY --from=build /build/plugins/target/plugins-*.jar app.jar
 USER nobody
 EXPOSE 8080
-HEALTHCHECK --interval=15s --timeout=5s --start-period=90s --retries=3 \
+# Small servers need a few minutes to start it
+HEALTHCHECK --interval=15s --timeout=5s --start-period=5m --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/api/actuator/health
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "app.jar"]
