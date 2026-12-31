@@ -19,6 +19,19 @@ describe('AuthenticationService', () => {
     expect(authentication.page).toBe('/auth/login');
   });
 
+  it('should wait at the start until the server answers', fakeAsync(() => {
+    authentication.start();
+    api.expectOne('/api/auth/session').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    api.expectNone('/api/auth/session');
+    tick(3000);
+    api.expectOne('/api/auth/session').error(new ProgressEvent('error'));
+    tick(3000);
+    api.expectOne('/api/auth/session').flush({ step: 'DONE' });
+    tick();
+
+    expect(authentication.session.step).toBe('DONE');
+  }));
+
   it('should go on step by step', fakeAsync(() => {
     authentication.login('jane', 'secret');
     const request = api.expectOne({ method: 'POST', url: '/api/auth/login' });

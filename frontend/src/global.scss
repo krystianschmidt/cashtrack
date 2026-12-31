@@ -78,6 +78,15 @@
   border-radius: 25px;
 }
 
-.pointer{
-  cursor: pointer;
+/* Appears late, because the server usually answers at once */
+.waiting{
+  margin-top: 40vh;
+  text-align: center;
+  animation: appear 0s 2s both;
+}
+
+@keyframes appear{
+  from{
+    opacity: 0;
+  }
 }

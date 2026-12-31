@@ -16,9 +16,9 @@ import { errorInterceptor } from './services/error.interceptor';
     provideHttpClient(withInterceptors([errorInterceptor])),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     {
-      // Without a server, the app starts with the login page
+      // Until this is done, index.html tells the user that the app waits for the server
       provide: APP_INITIALIZER,
-      useFactory: (authentication: AuthenticationService) => () => authentication.load().catch(() => {}),
+      useFactory: (authentication: AuthenticationService) => () => authentication.start(),
       deps: [AuthenticationService],
       multi: true,
     },
