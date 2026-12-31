@@ -21,14 +21,18 @@ cookies = CookieJar()
 browser = build_opener(HTTPCookieProcessor(cookies))
 
 
-def call(method, path, body=None):
+def send(method, path, body=None, more_headers=None):
     """Sends a request like the web app: with cookies and the CSRF token."""
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", **(more_headers or {})}
     headers.update({"X-XSRF-TOKEN": cookie.value for cookie in cookies if cookie.name == "XSRF-TOKEN"})
     data = json.dumps(body).encode() if body else None
+    with browser.open(Request(url + path, data, headers, method=method), timeout=20) as response:
+        return response.read().decode()
+
+
+def call(method, path, body=None):
     try:
-        with browser.open(Request(url + path, data, headers, method=method), timeout=20) as response:
-            return response.read().decode()
+        return send(method, path, body)
     except HTTPError as error:
         sys.exit(f"{method} {path}: status {error.code} {error.read().decode()}")
 
@@ -43,6 +47,15 @@ def one_time_password(key):
     offset = digest[-1] & 15
     number = int.from_bytes(digest[offset : offset + 4], "big") & 0x7FFFFFFF
     return f"{number % 1_000_000:06}"
+
+
+def status_of_wrong_login(invented_address):
+    """The outer reverse proxy appends the real address, here 10.0.0.1, to the one that a client invents."""
+    try:
+        send("POST", "/api/auth/login", {**credentials, "password": "wrong"},
+             {"X-Forwarded-For": f"{invented_address}, 10.0.0.1"})
+    except HTTPError as error:
+        return error.code
 
 
 def check(name, passed):
@@ -70,3 +83,7 @@ call_api("POST", "/auth/logout")
 call_api("GET", "/auth/session")  # a new one, because the old one ended with the session
 session = call_api("POST", "/auth/login", credentials)
 check("logout and login", session["step"] == "TOTP")
+
+# Comes last, because this client has to wait some minutes afterwards
+statuses = [status_of_wrong_login(f"203.0.113.{number}") for number in range(11)]
+check("limit for wrong passwords", statuses == 10 * [401] + [429])
