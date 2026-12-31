@@ -1,32 +1,40 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IonButton, IonContent, IonInput, IonItem, IonText } from '@ionic/angular';
 
+import { QrCodeComponent } from '../qr-code/qr-code.component';
 import { SignInPage } from '../sign-in-page';
 
 /** Asks for a code of the authenticator app. Before the first one, it helps to set the app up. */
 @Component({
   selector: 'app-second-step',
   templateUrl: './second-step.component.html',
-  styleUrls: ['../sign-in-page.scss'],
+  styleUrl: '../sign-in-page.scss',
+  imports: [FormsModule, IonButton, IonContent, IonInput, IonItem, IonText, QrCodeComponent],
 })
 export class SecondStepComponent extends SignInPage {
-  code = '';
+  readonly session = this.authentication.session;
+  readonly code = signal('');
   /** The user has lost the authenticator app and enters the recovery code instead. */
-  recovering = false;
-
-  get session() {
-    return this.authentication.session;
-  }
+  readonly recovering = signal(false);
 
   async send() {
-    const request = this.recovering ? this.authentication.recover(this.code) : this.authentication.sendCode(this.code);
+    const request = this.recovering()
+      ? this.authentication.recover(this.code())
+      : this.authentication.sendCode(this.code());
     const succeeded = await this.succeeds(request);
-    this.code = '';
+    this.code.set('');
     if (succeeded) {
-      this.recovering = false;
-      if (!this.session.recoveryCode) {
+      this.recovering.set(false);
+      if (!this.session().recoveryCode) {
         await this.goOn();
       }
     }
+  }
+
+  switchCode() {
+    this.recovering.update(recovering => !recovering);
+    this.code.set('');
   }
 
   async cancel() {

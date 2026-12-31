@@ -6,7 +6,7 @@ describe('Amounts', () => {
   it('should have a point or a comma', () => {
     for (const [text, amount] of [['12', 12], ['12.5', 12.5], ['12,50', 12.5], ['0,05', 0.05], ['9999999999.99', 9999999999.99]]) {
       expect(text).toMatch(pattern);
-      expect(parseAmount(text as string)).toBe(amount as number);
+      expect(parseAmount(text as string)).toBe(amount);
     }
   });
 

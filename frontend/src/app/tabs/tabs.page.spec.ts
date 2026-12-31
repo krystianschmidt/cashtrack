@@ -1,31 +1,30 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { IonRouterOutlet, ModalController } from '@ionic/angular';
 
+import { AddTransactionComponent } from '../shared/add-transaction/add-transaction.component';
 import { TabsPage } from './tabs.page';
 
 describe('TabsPage', () => {
-  let component: TabsPage;
-  let fixture: ComponentFixture<TabsPage>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [TabsPage],
+  it('should offer to add an expense or an income', async () => {
+    const modal = { present: vi.fn() };
+    const modals = { create: vi.fn().mockResolvedValue(modal) };
+    TestBed.configureTestingModule({
       providers: [
-        { provide: ModalController, useValue: {} },
-        { provide: IonRouterOutlet, useValue: {} }
+        { provide: IonRouterOutlet, useValue: {} },
+        { provide: ModalController, useValue: modals },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
-  });
+    });
+    const fixture = TestBed.createComponent(TabsPage);
+    await fixture.whenStable();
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(TabsPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    const [expense, income] = fixture.nativeElement.querySelectorAll('ion-fab-list ion-fab-button');
+    for (const [button, isExpense] of [[expense, true], [income, false]]) {
+      button.click();
+      await vi.waitFor(() => expect(modal.present).toHaveBeenCalledOnce());
+      modal.present.mockClear();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+      expect(modals.create).toHaveBeenLastCalledWith(
+        expect.objectContaining({ component: AddTransactionComponent, componentProps: { isExpense } }));
+    }
   });
 });

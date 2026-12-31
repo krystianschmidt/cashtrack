@@ -1,0 +1,17 @@
+.logo {
+  width: 90px;
+  padding-left: 20px;
+}
+
+.income,
+.expenses {
+  border-radius: 28px;
+}
+
+.income {
+  background: var(--ion-color-success);
+}
+
+.expenses {
+  background: var(--ion-color-danger);
+}

@@ -1,12 +1,10 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { IonicModule, NavController } from '@ionic/angular';
+import { NavController } from '@ionic/angular';
 
-import { AuthenticationModule } from '../authentication.module';
 import { RegisterComponent } from './register.component';
 
 describe('RegisterComponent', () => {
@@ -14,39 +12,38 @@ describe('RegisterComponent', () => {
   let fixture: ComponentFixture<RegisterComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [AuthenticationModule, IonicModule.forRoot(), RouterTestingModule],
+    TestBed.configureTestingModule({
       providers: [{ provide: ActivatedRoute, useValue: { snapshot: { fragment: 'ABCD-EFGH-IJKL-MNOP' } } }],
-    }).compileComponents();
-
+    });
     fixture = TestBed.createComponent(RegisterComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
     await fixture.whenStable();
   });
 
-  it('should take the invitation code from the link and register', fakeAsync(() => {
-    const navigateRoot = spyOn(TestBed.inject(NavController), 'navigateRoot');
-    Object.assign(component.registration, { name: 'Jane', username: 'jane', password: 'correct horse battery' });
-    component.register();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/auth/register');
-    expect(request.request.body).toEqual({
+  it('should take the invitation code from the link and register', async () => {
+    const navigateRoot = vi.spyOn(TestBed.inject(NavController), 'navigateRoot').mockResolvedValue(true);
+    component.name.set('Jane');
+    component.username.set('jane');
+    component.password.set('correct horse battery');
+    const registration = component.register();
+    const call = TestBed.inject(HttpTestingController).expectOne('/api/auth/register');
+    expect(call.request.body).toEqual({
       invitation: 'ABCD-EFGH-IJKL-MNOP',
       name: 'Jane',
       username: 'jane',
       password: 'correct horse battery',
     });
-    request.flush({ step: 'TOTP_SETUP', setup: { key: 'ABCDEFGH', uri: 'otpauth://totp/cashtrack' } });
-    tick();
+    call.flush({ step: 'TOTP_SETUP', setup: { key: 'ABCDEFGH', uri: 'otpauth://totp/cashtrack' } });
+    await registration;
 
-    expect(navigateRoot).toHaveBeenCalledOnceWith('/auth/second-step');
-  }));
+    expect(navigateRoot).toHaveBeenCalledExactlyOnceWith('/auth/second-step');
+  });
 
   it('should accept only valid usernames', () => {
     const username = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm).controls['username'];
     for (const [value, valid] of [['jane.doe-1', true], ['jane doe', false], ['jane..doe', false], ['', false]]) {
       username.setValue(value);
-      expect(username.valid).withContext(`${value}`).toBe(valid as boolean);
+      expect(username.valid, `${value}`).toBe(valid);
     }
   });
 });

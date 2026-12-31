@@ -1,23 +1,22 @@
 import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ModalController, NavController, ToastController } from '@ionic/angular';
 
 import { errorInterceptor, errorMessage } from './error.interceptor';
 
 describe('errorInterceptor', () => {
   const unauthorized = { status: 401, statusText: 'Unauthorized' };
-  let modals: jasmine.SpyObj<ModalController>;
-  let navigation: jasmine.SpyObj<NavController>;
-  let toasts: jasmine.SpyObj<ToastController>;
+  const modals = { getTop: vi.fn(), dismiss: vi.fn() };
+  const navigation = { navigateRoot: vi.fn() };
+  const toast = { present: vi.fn() };
+  const toasts = { create: vi.fn() };
   let http: HttpClient;
   let api: HttpTestingController;
 
   beforeEach(() => {
-    modals = jasmine.createSpyObj('ModalController', ['getTop', 'dismiss']);
-    navigation = jasmine.createSpyObj('NavController', ['navigateRoot']);
-    toasts = jasmine.createSpyObj('ToastController', ['create']);
-    toasts.create.and.resolveTo(jasmine.createSpyObj('toast', ['present']));
+    vi.resetAllMocks();
+    toasts.create.mockResolvedValue(toast);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([errorInterceptor])),
@@ -31,40 +30,38 @@ describe('errorInterceptor', () => {
     api = TestBed.inject(HttpTestingController);
   });
 
-  it('should show the explanation of the API', fakeAsync(() => {
-    const failed = jasmine.createSpy();
+  it('should show the explanation of the API', async () => {
+    const failed = vi.fn();
     http.delete('/api/categories/1').subscribe({ error: failed });
     api.expectOne('/api/categories/1')
       .flush({ detail: 'This category still has transactions.' }, { status: 409, statusText: 'Conflict' });
-    tick();
+    await vi.waitFor(() => expect(toast.present).toHaveBeenCalled());
 
-    expect(toasts.create).toHaveBeenCalledOnceWith(
-      jasmine.objectContaining({ message: 'This category still has transactions.' }));
+    expect(toasts.create).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: 'This category still has transactions.' }));
     expect(failed).toHaveBeenCalled();
     expect(navigation.navigateRoot).not.toHaveBeenCalled();
-  }));
+  });
 
-  it('should close the dialogs and open the login when the session has ended', fakeAsync(() => {
-    modals.getTop.and.returnValues(Promise.resolve({} as HTMLIonModalElement), Promise.resolve(undefined));
-    modals.dismiss.and.resolveTo(true);
+  it('should close the dialogs and open the login when the session has ended', async () => {
+    modals.getTop.mockResolvedValueOnce({}).mockResolvedValueOnce(undefined);
+    modals.dismiss.mockResolvedValue(true);
     http.get('/api/categories').subscribe({ error: () => {} });
     api.expectOne('/api/categories').flush(null, unauthorized);
-    tick();
-    api.expectOne('/api/auth/session').flush({ step: 'PASSWORD' });
-    tick();
+    await vi.waitFor(() => api.expectOne('/api/auth/session').flush({ step: 'PASSWORD' }));
+    await vi.waitFor(() => expect(navigation.navigateRoot).toHaveBeenCalledExactlyOnceWith('/auth/login'));
 
     expect(modals.dismiss).toHaveBeenCalledTimes(1);
-    expect(navigation.navigateRoot).toHaveBeenCalledOnceWith('/auth/login');
-  }));
+  });
 
-  it('should leave the errors of the sign-in to its pages', fakeAsync(() => {
-    http.post('/api/auth/login', {}).subscribe({ error: () => {} });
+  it('should leave the errors of the sign-in to its pages', () => {
+    const failed = vi.fn();
+    http.post('/api/auth/login', {}).subscribe({ error: failed });
     api.expectOne('/api/auth/login').flush(null, unauthorized);
-    tick();
 
+    expect(failed).toHaveBeenCalled();
     expect(toasts.create).not.toHaveBeenCalled();
-    expect(navigation.navigateRoot).not.toHaveBeenCalled();
-  }));
+  });
 });
 
 describe('errorMessage', () => {

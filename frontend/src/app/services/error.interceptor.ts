@@ -33,7 +33,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
         while (await modals.getTop() && await modals.dismiss()) {
           // Dialogs would hide the login page
         }
-        await navigation.navigateRoot(authentication.page);
+        await navigation.navigateRoot(authentication.page());
       }
     },
   }));

@@ -43,7 +43,7 @@ flowchart LR
 | Folder | Content |
 |---|---|
 | [`backend`](backend) | REST API with Java 25 and Spring Boot 4.2: Spring Security, Spring Data JDBC and Flyway |
-| [`frontend`](frontend) | Web app with Angular 17 and Ionic 7, and the Android project with Capacitor 5 |
+| [`frontend`](frontend) | Web app with Angular 22 and Ionic 9, and the Android project with Capacitor 5 |
 | [`deploy`](deploy) | Production stack, and how a push to `main` gets to the server |
 
 The backend has one package per topic:
@@ -73,7 +73,7 @@ Run the tests:
 
 ```bash
 cd backend && ./mvnw verify             # needs Docker for a PostgreSQL of its own
-cd frontend && npm run test:ci          # needs Chrome
+cd frontend && npm run test:ci
 ```
 
 Open the Android project in Android Studio:

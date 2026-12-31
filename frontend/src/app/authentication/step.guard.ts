@@ -8,6 +8,6 @@ import { AuthenticationService } from '../services/authentication.service';
 export function onlyIn(...steps: Step[]): CanActivateFn {
   return () => {
     const authentication = inject(AuthenticationService);
-    return steps.includes(authentication.session.step) || inject(Router).parseUrl(authentication.page);
+    return steps.includes(authentication.session().step) || inject(Router).parseUrl(authentication.page());
   };
 }

@@ -1,26 +1,49 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonContent,
+  IonInput,
+  IonInputPasswordToggle,
+  IonItem,
+  IonRouterLinkWithHref,
+  IonText,
+} from '@ionic/angular';
 
-import { Registration } from '../../models/session';
 import { SignInPage } from '../sign-in-page';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['../sign-in-page.scss'],
+  styleUrl: '../sign-in-page.scss',
+  imports: [
+    FormsModule,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonInputPasswordToggle,
+    IonItem,
+    IonRouterLinkWithHref,
+    IonText,
+    RouterLink,
+  ],
 })
 export class RegisterComponent extends SignInPage {
   /** Invitation links have the code behind a #, because browsers do not send this part to the server. */
-  registration: Registration = {
-    invitation: inject(ActivatedRoute).snapshot.fragment ?? '',
-    name: '',
-    username: '',
-    password: '',
-  };
-  showPassword = false;
+  readonly invitation = signal(inject(ActivatedRoute).snapshot.fragment ?? '');
+  readonly name = signal('');
+  readonly username = signal('');
+  readonly password = signal('');
 
   async register() {
-    if (await this.succeeds(this.authentication.register(this.registration))) {
+    const request = this.authentication.register({
+      invitation: this.invitation(),
+      name: this.name(),
+      username: this.username(),
+      password: this.password(),
+    });
+    if (await this.succeeds(request)) {
       await this.goOn();
     }
   }

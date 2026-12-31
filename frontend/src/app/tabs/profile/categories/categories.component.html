@@ -1,0 +1,42 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" aria-label="Back" (click)="close()">
+        <ion-icon slot="icon-only" name="chevron-back-outline" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">Categories</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (finance.categories$ | async; as categories) {
+    @if (categories.length > 0) {
+      <ion-list class="border-round">
+        @for (category of categories; track category.id) {
+          <ion-item>
+            <ion-icon slot="start" [name]="category.icon" [style.color]="category.color" />
+            <ion-label>{{ category.name }}</ion-label>
+            <ion-button slot="end" size="default" fill="clear" aria-label="Edit" (click)="edit(category)">
+              <ion-icon slot="icon-only" name="create-outline" />
+            </ion-button>
+            <ion-button slot="end" size="default" fill="clear" color="danger" aria-label="Remove"
+                        (click)="finance.deleteCategory(category.id)">
+              <ion-icon slot="icon-only" name="trash-outline" />
+            </ion-button>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <p class="ion-text-center">
+        <ion-text color="medium">There are no categories yet.</ion-text>
+      </p>
+    }
+  }
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button aria-label="Create a category" (click)="edit()">
+      <ion-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,22 @@
+@if (groups().length > 0) {
+  <ion-list>
+    @for (group of groups(); track $index) {
+      <ion-item-divider>
+        <ion-label>
+          {{ isToday(group.date) ? 'Today' : isYesterday(group.date) ? 'Yesterday' : (group.date | date: 'EEEE, d MMMM') }}
+        </ion-label>
+      </ion-item-divider>
+      <ion-item-group>
+        @for (transaction of group.transactions; track transaction.id) {
+          <app-transaction-card [transaction]="transaction" />
+        }
+      </ion-item-group>
+    }
+  </ion-list>
+} @else if (transactions()) {
+  <p class="ion-padding">
+    <ion-text color="medium">
+      {{ transactions()!.length === 0 ? 'No transactions in this month.' : 'No transaction matches the filter.' }}
+    </ion-text>
+  </p>
+}

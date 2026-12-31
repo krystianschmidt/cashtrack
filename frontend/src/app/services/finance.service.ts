@@ -1,6 +1,6 @@
 import { formatDate } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { BehaviorSubject, catchError, firstValueFrom, Observable, of, shareReplay, switchMap } from 'rxjs';
 
 import { Category } from '../models/category';
@@ -19,7 +19,7 @@ export function addMonths(month: string, count: number): string {
 }
 
 /** The data of the user. After a change, it loads everything again that is on display. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class FinanceService {
   /** The month that all pages show, such as 2026-12. They load their data for every value, even for the same one. */
   readonly month$ = new BehaviorSubject(toIsoDate(new Date()).slice(0, 7));
