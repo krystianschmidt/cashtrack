@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, Observable, retry } from 'rxjs';
 
 import { Invitation, Registration, Session, Step } from '../models/session';
 
@@ -20,6 +20,11 @@ export class AuthenticationService {
   /** The page for the current step of the sign-in. */
   get page(): string {
     return PAGES[this.session.step];
+  }
+
+  /** Loads the session for the first time. If the server does not answer, for example during an update, it waits. */
+  start(): Promise<Session> {
+    return this.update(this.http.get<Session>('/api/auth/session').pipe(retry({ delay: 3000 })));
   }
 
   /** Finds out who is signed in. The answer also brings the CSRF cookie that every change needs. */
