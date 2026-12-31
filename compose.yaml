@@ -25,7 +25,7 @@ services:
     mem_limit: 64m
 
   backend:
-    image: ghcr.io/krystianschmidt/cashtrack/backend:349b6029478a
+    image: ghcr.io/krystianschmidt/cashtrack/backend:5092a1fb44df
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
     labels:
