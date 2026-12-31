@@ -73,7 +73,7 @@ Run the tests:
 
 ```bash
 cd backend && ./mvnw verify             # needs Docker for a PostgreSQL of its own
-cd frontend && npm run test:ci
+cd frontend && npm run lint && npm run test:ci
 ```
 
 Open the Android project in Android Studio:
