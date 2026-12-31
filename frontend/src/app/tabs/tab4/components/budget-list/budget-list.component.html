@@ -1,6 +1,0 @@
-<ng-container *ngIf="budgets$ | async as budgets">
-  <budget-card *ngFor="let budget of budgets" [budget]="budget"></budget-card>
-  <p *ngIf="budgets.length === 0" class="ion-padding ion-text-center">
-    <ion-text color="medium">There are no budgets yet.</ion-text>
-  </p>
-</ng-container>

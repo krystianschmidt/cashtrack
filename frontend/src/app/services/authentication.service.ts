@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { firstValueFrom, Observable, retry } from 'rxjs';
 
 import { Invitation, Registration, Session, Step } from '../models/session';
@@ -11,16 +11,13 @@ const PAGES: Record<Step, string> = {
   DONE: '/',
 };
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AuthenticationService {
-  session: Session = { step: 'PASSWORD' };
+  readonly session = signal<Session>({ step: 'PASSWORD' });
+  /** The page for the current step of the sign-in. */
+  readonly page = computed(() => PAGES[this.session().step]);
 
   private readonly http = inject(HttpClient);
-
-  /** The page for the current step of the sign-in. */
-  get page(): string {
-    return PAGES[this.session.step];
-  }
 
   /** Loads the session for the first time. If the server does not answer, for example during an update, it waits. */
   start(): Promise<Session> {
@@ -60,7 +57,8 @@ export class AuthenticationService {
   }
 
   private async update(request: Observable<Session>): Promise<Session> {
-    this.session = await firstValueFrom(request);
-    return this.session;
+    const session = await firstValueFrom(request);
+    this.session.set(session);
+    return session;
   }
 }

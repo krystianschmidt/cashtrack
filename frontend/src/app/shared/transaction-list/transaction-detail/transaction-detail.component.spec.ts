@@ -1,0 +1,69 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AlertController, ModalController } from '@ionic/angular';
+
+import { EXPENSE } from '../../../../testing/samples';
+import { FinanceService } from '../../../services/finance.service';
+import { TransactionDetailComponent } from './transaction-detail.component';
+
+describe('TransactionDetailComponent', () => {
+  const alerts = { create: vi.fn() };
+  const modals = { create: vi.fn(), dismiss: vi.fn() };
+  const finance = { deleteTransaction: vi.fn() };
+  let component: TransactionDetailComponent;
+  let fixture: ComponentFixture<TransactionDetailComponent>;
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AlertController, useValue: alerts },
+        { provide: ModalController, useValue: modals },
+        { provide: FinanceService, useValue: finance },
+      ],
+    });
+    fixture = TestBed.createComponent(TransactionDetailComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('transaction', EXPENSE);
+    await fixture.whenStable();
+  });
+
+  /** A dialog that the user closes with this button. */
+  function dialog(role: string) {
+    return { present: async () => {}, onDidDismiss: async () => ({ role }) };
+  }
+
+  it('should show the transaction', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('-€42.50');
+    expect(text).toContain('Thursday, 15 January 2026');
+    expect(text).toContain('Expense');
+    expect(text).toContain('Groceries');
+    expect(text).toContain('Weekly shopping');
+  });
+
+  it('should remove the transaction after a confirmation', async () => {
+    alerts.create.mockResolvedValue(dialog('destructive'));
+    await component.delete();
+
+    expect(finance.deleteTransaction).toHaveBeenCalledExactlyOnceWith('t1');
+    expect(modals.dismiss).toHaveBeenCalled();
+  });
+
+  it('should keep the transaction without a confirmation', async () => {
+    alerts.create.mockResolvedValue(dialog('cancel'));
+    await component.delete();
+
+    expect(finance.deleteTransaction).not.toHaveBeenCalled();
+    expect(modals.dismiss).not.toHaveBeenCalled();
+  });
+
+  it('should close when the transaction has changed, because it shows the old one', async () => {
+    modals.create.mockResolvedValue(dialog('cancel'));
+    await component.edit();
+    expect(modals.dismiss).not.toHaveBeenCalled();
+
+    modals.create.mockResolvedValue(dialog('saved'));
+    await component.edit();
+    expect(modals.dismiss).toHaveBeenCalled();
+  });
+});

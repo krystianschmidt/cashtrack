@@ -1,0 +1,13 @@
+<ion-grid>
+  <ion-row>
+    @for (available of availableIcons; track available) {
+      <ion-col class="icon-container" (click)="icon.set(available)">
+        <ion-icon [name]="available" [style.color]="available === icon() ? color() : null"
+                  [class.selected]="available === icon()" />
+      </ion-col>
+    }
+  </ion-row>
+  <ion-row class="d-grid ion-justify-content-center">
+    <ion-button expand="block" (click)="close()">OK</ion-button>
+  </ion-row>
+</ion-grid>

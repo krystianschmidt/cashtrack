@@ -7,13 +7,13 @@ import { onlyIn } from './step.guard';
 
 describe('onlyIn', () => {
   function answer(current: Step, ...allowed: Step[]) {
-    TestBed.inject(AuthenticationService).session = { step: current };
+    TestBed.inject(AuthenticationService).session.set({ step: current });
     return TestBed.runInInjectionContext(() =>
       onlyIn(...allowed)({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
   }
 
   it('should open the page in the right step', () => {
-    expect(answer('TOTP', 'TOTP_SETUP', 'TOTP')).toBeTrue();
+    expect(answer('TOTP', 'TOTP_SETUP', 'TOTP')).toBe(true);
   });
 
   it('should lead to the page of the current step', () => {

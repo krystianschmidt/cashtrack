@@ -1,0 +1,75 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Profile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Profile</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-grid>
+    @if (authentication.session().user; as user) {
+      <ion-row class="ion-align-items-center">
+        <ion-col size="auto">
+          <ion-icon class="avatar" name="person-circle-outline" color="medium" />
+        </ion-col>
+        <ion-col class="d-grid">
+          <ion-text color="medium">{{ user.username }}</ion-text>
+          <ion-text>{{ user.name }}</ion-text>
+        </ion-col>
+      </ion-row>
+    }
+    <div class="ion-padding-top">
+      <ion-list class="border-round">
+        <ion-item button [detail]="false" (click)="openCategories()">
+          <ion-icon name="list-outline" slot="start" />
+          <ion-label>Categories</ion-label>
+        </ion-item>
+        <ion-item button [detail]="false" (click)="openSettings()">
+          <ion-icon name="settings-outline" slot="start" />
+          <ion-label>Settings</ion-label>
+        </ion-item>
+        <ion-item button [detail]="false" (click)="openExport()">
+          <ion-icon name="download-outline" slot="start" />
+          <ion-label>Export Data</ion-label>
+        </ion-item>
+        @if (authentication.session().user?.admin) {
+          <ion-item button [detail]="false" (click)="invite()">
+            <ion-icon name="person-add-outline" slot="start" />
+            <ion-label>Invite someone</ion-label>
+          </ion-item>
+        }
+        <ion-item button [detail]="false" (click)="modal().present()">
+          <ion-icon name="log-out-outline" slot="start" />
+          <ion-label>Logout</ion-label>
+        </ion-item>
+      </ion-list>
+    </div>
+  </ion-grid>
+
+  <ion-modal [initialBreakpoint]="0.25" [breakpoints]="[0, 0.25]">
+    <ng-template>
+      <ion-content>
+        <ion-grid>
+          <ion-row class="ion-text-center">
+            <ion-col class="ion-padding">
+              <ion-title>Logout?</ion-title>
+            </ion-col>
+          </ion-row>
+          <ion-row class="ion-text-center">
+            <ion-col>
+              <ion-button class="w-75" (click)="modal().dismiss()">No</ion-button>
+            </ion-col>
+            <ion-col>
+              <ion-button class="w-75" (click)="logout()">Yes</ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

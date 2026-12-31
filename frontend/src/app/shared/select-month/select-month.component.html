@@ -1,0 +1,12 @@
+<ion-button fill="clear" color="medium" aria-label="Previous month" (click)="move(-1)">
+  <ion-icon slot="icon-only" name="chevron-back-outline" />
+</ion-button>
+<ion-select aria-label="Month" interface="popover" [value]="finance.month$ | async"
+            (ionChange)="finance.month$.next($event.detail.value)">
+  @for (month of months$ | async; track month) {
+    <ion-select-option [value]="month">{{ month | date: 'MMMM y' }}</ion-select-option>
+  }
+</ion-select>
+<ion-button fill="clear" color="medium" aria-label="Next month" (click)="move(1)">
+  <ion-icon slot="icon-only" name="chevron-forward-outline" />
+</ion-button>

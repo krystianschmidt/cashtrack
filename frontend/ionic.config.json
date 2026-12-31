@@ -1,7 +1,0 @@
-{
-  "name": "cashtrack",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "angular"
-}

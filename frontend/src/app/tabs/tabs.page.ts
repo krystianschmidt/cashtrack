@@ -1,12 +1,23 @@
 import { Component, inject } from '@angular/core';
-import { IonRouterOutlet, ModalController } from '@ionic/angular';
+import {
+  IonFab,
+  IonFabButton,
+  IonFabList,
+  IonIcon,
+  IonLabel,
+  IonRouterOutlet,
+  IonTabBar,
+  IonTabButton,
+  IonTabs,
+  ModalController,
+} from '@ionic/angular';
 
-import { AddTransactionPageComponent } from '../shared/components/add-transaction-page/add-transaction-page.component';
+import { AddTransactionComponent } from '../shared/add-transaction/add-transaction.component';
 
 @Component({
-  selector: 'tabs',
-  templateUrl: 'tabs.page.html',
-  styleUrls: ['tabs.page.scss'],
+  selector: 'app-tabs',
+  templateUrl: './tabs.page.html',
+  imports: [IonFab, IonFabButton, IonFabList, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
 })
 export class TabsPage {
   private readonly modals = inject(ModalController);
@@ -15,7 +26,7 @@ export class TabsPage {
   async addTransaction(isExpense: boolean) {
     const modal = await this.modals.create({
       presentingElement: this.routerOutlet.nativeEl,
-      component: AddTransactionPageComponent,
+      component: AddTransactionComponent,
       componentProps: { isExpense },
     });
     await modal.present();

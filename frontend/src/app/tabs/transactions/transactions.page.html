@@ -1,0 +1,38 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-grid class="ion-no-padding">
+      <ion-row class="ion-align-items-center">
+        <ion-col>
+          <ion-title class="ion-hide-md-down">Transactions</ion-title>
+        </ion-col>
+        <ion-col class="d-flex ion-justify-content-center" size="auto">
+          <app-select-month />
+        </ion-col>
+        <ion-col class="d-flex ion-justify-content-end">
+          <ion-button class="ion-padding-horizontal" aria-label="Filter" (click)="dialog.open()">
+            <ion-icon slot="icon-only" [name]="isFiltered() ? 'filter-circle' : 'filter-outline'" />
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Transactions</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-grid>
+    <ion-row class="ion-justify-content-center">
+      <app-month-report />
+    </ion-row>
+    <ion-row>
+      <app-transaction-list class="w-100" [transactions]="finance.transactions$ | async" [filter]="filter()" />
+    </ion-row>
+  </ion-grid>
+</ion-content>
+
+<app-transaction-filter #dialog [(filter)]="filter" />

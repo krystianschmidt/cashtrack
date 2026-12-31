@@ -5,17 +5,18 @@
 
     <ion-item>
       <ion-input label="Username" labelPlacement="floating" name="username" [(ngModel)]="username"
-                 autocomplete="username" autocapitalize="off" required></ion-input>
+                 autocomplete="username" autocapitalize="off" required />
     </ion-item>
     <ion-item>
-      <ion-input label="Password" labelPlacement="floating" name="password" [(ngModel)]="password"
-                 [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required></ion-input>
-      <ion-button slot="end" fill="clear" aria-label="Show password" (click)="showPassword = !showPassword">
-        <ion-icon slot="icon-only" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
-      </ion-button>
+      <ion-input label="Password" labelPlacement="floating" name="password" [(ngModel)]="password" type="password"
+                 autocomplete="current-password" required>
+        <ion-input-password-toggle slot="end" />
+      </ion-input>
     </ion-item>
 
-    <ion-text *ngIf="error" color="danger"><p role="alert">{{ error }}</p></ion-text>
-    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy">Log in</ion-button>
+    @if (error()) {
+      <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+    }
+    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">Log in</ion-button>
   </form>
 </ion-content>

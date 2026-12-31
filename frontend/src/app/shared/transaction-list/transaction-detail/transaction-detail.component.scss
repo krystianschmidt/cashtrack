@@ -1,0 +1,18 @@
+.overview,
+.expense,
+.income {
+  border-radius: 25px;
+}
+
+.overview {
+  margin-top: 16px;
+  background: var(--ion-color-step-100);
+}
+
+.expense {
+  background: var(--ion-color-danger);
+}
+
+.income {
+  background: var(--ion-color-success);
+}
