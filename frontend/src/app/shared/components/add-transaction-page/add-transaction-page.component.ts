@@ -3,6 +3,7 @@ import { ModalController } from '@ionic/angular';
 
 import { NewTransaction, Transaction } from '../../../models/transaction';
 import { FinanceService, toIsoDate } from '../../../services/finance.service';
+import { AMOUNT_PATTERN, parseAmount } from '../../amount';
 
 @Component({
   selector: 'add-transaction-page',
@@ -14,19 +15,20 @@ export class AddTransactionPageComponent implements OnInit {
   /** The transaction to change. Without it, the page adds a new one. */
   @Input() transaction?: Transaction;
 
-  /** Without the sign. */
-  amount: number | null = null;
+  /** As the user enters it, without a sign. */
+  amount = '';
   categoryId = '';
   date = toIsoDate(new Date());
   description = '';
   busy = false;
 
+  readonly amountPattern = AMOUNT_PATTERN;
   readonly finance = inject(FinanceService);
   private readonly modals = inject(ModalController);
 
   ngOnInit() {
     if (this.transaction) {
-      this.amount = Math.abs(this.transaction.amount);
+      this.amount = Math.abs(this.transaction.amount).toFixed(2);
       this.categoryId = this.transaction.category.id;
       this.date = this.transaction.date;
       this.description = this.transaction.description;
@@ -41,7 +43,7 @@ export class AddTransactionPageComponent implements OnInit {
     const data: NewTransaction = {
       categoryId: this.categoryId,
       date: this.date,
-      amount: this.isExpense ? -this.amount! : this.amount!,
+      amount: this.isExpense ? -parseAmount(this.amount) : parseAmount(this.amount),
       description: this.description,
     };
     this.busy = true;

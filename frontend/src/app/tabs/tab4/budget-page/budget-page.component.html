@@ -27,9 +27,8 @@
         </ion-item>
         <ion-item>
           <ion-input label="Planned expenses per month in €" labelPlacement="stacked" name="budget"
-                     [(ngModel)]="budget" type="number" inputmode="decimal" min="0.01" step="0.01"
-                     pattern="\d{1,10}(\.\d\d?)?" placeholder="0.00" errorText="Enter an amount such as 12.50"
-                     required></ion-input>
+                     [(ngModel)]="budget" inputmode="decimal" [pattern]="amountPattern" placeholder="0.00"
+                     errorText="Enter an amount such as 12.50" required></ion-input>
         </ion-item>
       </form>
     </ion-content>

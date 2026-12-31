@@ -12,9 +12,9 @@
 
 <ion-content [ngClass]="isExpense ? 'ion-content-expense' : 'ion-content-income'" class="ion-padding">
   <form #form="ngForm" id="transaction-form" (ngSubmit)="confirm()">
-    <ion-input label="How much?" labelPlacement="stacked" name="amount" [(ngModel)]="amount" type="number"
-               inputmode="decimal" min="0.01" step="0.01" pattern="\d{1,10}(\.\d\d?)?" placeholder="0.00"
-               errorText="Enter an amount such as 12.50" required></ion-input>
+    <ion-input label="How much?" labelPlacement="stacked" name="amount" [(ngModel)]="amount" inputmode="decimal"
+               [pattern]="amountPattern" placeholder="0.00" errorText="Enter an amount such as 12.50"
+               required></ion-input>
 
     <ion-list class="transaction-list ion-padding" *ngIf="finance.categories$ | async as categories">
       <ion-item>
@@ -42,7 +42,7 @@
 
 <ion-footer>
   <ion-toolbar class="ion-padding-horizontal">
-    <ion-button type="submit" form="transaction-form" expand="block" [disabled]="form.invalid || busy">
+    <ion-button type="submit" form="transaction-form" expand="block" [disabled]="form.invalid || !categoryId || busy">
       Confirm
     </ion-button>
   </ion-toolbar>

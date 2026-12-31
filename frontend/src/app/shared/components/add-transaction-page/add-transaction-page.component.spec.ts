@@ -33,7 +33,7 @@ describe('AddTransactionPageComponent', () => {
   });
 
   it('should save an expense as a negative amount', async () => {
-    Object.assign(component, { isExpense: true, amount: 12.5, categoryId: 'c1', description: 'Bread' });
+    Object.assign(component, { isExpense: true, amount: '12,5', categoryId: 'c1', description: 'Bread' });
     await component.confirm();
 
     expect(finance.createTransaction).toHaveBeenCalledOnceWith(
@@ -42,7 +42,7 @@ describe('AddTransactionPageComponent', () => {
   });
 
   it('should save an income as a positive amount', async () => {
-    Object.assign(component, { isExpense: false, amount: 12.5 });
+    Object.assign(component, { isExpense: false, amount: '12.50' });
     await component.confirm();
 
     expect(finance.createTransaction).toHaveBeenCalledOnceWith(jasmine.objectContaining({ amount: 12.5 }));
@@ -52,9 +52,9 @@ describe('AddTransactionPageComponent', () => {
     fixture.componentRef.setInput('transaction', EXPENSE);
     fixture.componentRef.setInput('isExpense', true);
     fixture.detectChanges();
-    expect(component.amount).toBe(42.5);
+    expect(component.amount).toBe('42.50');
 
-    component.amount = 40;
+    component.amount = '40';
     await component.confirm();
 
     expect(finance.updateTransaction).toHaveBeenCalledOnceWith(
@@ -73,7 +73,7 @@ describe('AddTransactionPageComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const amount = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm).controls['amount'];
-    for (const [value, valid] of [[12, true], [0.05, true], [12.345, false], [0, false], [-5, false], [null, false]]) {
+    for (const [value, valid] of [['12,50', true], ['12.50', true], ['12.345', false], ['0', false], ['', false]]) {
       amount.setValue(value);
       expect(amount.valid).withContext(`${value}`).toBe(valid as boolean);
     }
