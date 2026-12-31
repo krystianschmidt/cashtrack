@@ -68,7 +68,7 @@ class TransactionController {
     List<TransactionResponse> list(@AuthenticationPrincipal CurrentUser user, @RequestParam YearMonth month) {
         List<Transaction> found = transactions.findByUserIdAndDateBetweenOrderByDateDescIdDesc(
                 user.id(), month.atDay(1), month.atEndOfMonth());
-        Map<UUID, Category> categoriesById = categories.findByUserIdOrderByName(user.id()).stream()
+        Map<UUID, Category> categoriesById = categories.findByUserId(user.id()).stream()
                 .collect(Collectors.toMap(Category::id, Function.identity()));
         return found.stream()
                 .map(transaction -> TransactionResponse.of(

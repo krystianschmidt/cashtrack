@@ -8,7 +8,7 @@ import org.springframework.data.repository.Repository;
 /** Has no method without the ID of the user, so that nobody can reach the data of someone else. */
 public interface CategoryRepository extends Repository<Category, UUID> {
 
-    List<Category> findByUserIdOrderByName(UUID userId);
+    List<Category> findByUserId(UUID userId);
 
     Optional<Category> findByIdAndUserId(UUID id, UUID userId);
 

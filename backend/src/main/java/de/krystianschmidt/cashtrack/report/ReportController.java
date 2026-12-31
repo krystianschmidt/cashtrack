@@ -4,6 +4,7 @@ import de.krystianschmidt.cashtrack.account.CurrentUser;
 import de.krystianschmidt.cashtrack.category.CategoryResponse;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
@@ -27,7 +28,6 @@ class ReportController {
             left join transactions t on t.category_id = c.id and t.date between :firstDay and :lastDay
             where c.user_id = :userId
             group by c.id
-            order by c.name
             """;
 
     private final JdbcClient jdbc;
@@ -58,7 +58,9 @@ class ReportController {
                     return new CategoryReport(category, row.getBigDecimal("income"), expenses,
                             category.budget() != null && expenses.compareTo(category.budget()) > 0);
                 })
-                .list();
+                .list().stream()
+                .sorted(Comparator.comparing(CategoryReport::category, CategoryResponse.BY_NAME))
+                .toList();
         BigDecimal income = sum(categories, CategoryReport::income);
         BigDecimal expenses = sum(categories, CategoryReport::expenses);
         return new Report(income, expenses, income.subtract(expenses), categories);
