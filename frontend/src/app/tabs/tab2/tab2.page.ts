@@ -1,7 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 
-import { FilterTransactionListComponent } from './components/filter-transaction-list/filter-transaction-list.component';
-import { Filter } from './components/filter-transaction-list/filter-transaction-list.model';
+import { NO_FILTER } from '../../models/filter';
 
 @Component({
   selector: 'app-tab2',
@@ -9,14 +8,10 @@ import { Filter } from './components/filter-transaction-list/filter-transaction-
   styleUrls: ['tab2.page.scss'],
 })
 export class Tab2Page {
-  @ViewChild(FilterTransactionListComponent) filterTransactionList!: FilterTransactionListComponent;
-  filter: Filter = { filterBy: 'all', sortBy: 'newest', category: null };
+  filter = NO_FILTER;
 
-  onFilterApplied(filter: Filter) {
-    this.filter = filter;
-  }
-
-  openFilterModal() {
-    this.filterTransactionList.openModal();
+  /** Whether the list can lack transactions. */
+  get isFiltered(): boolean {
+    return this.filter.filterBy !== 'all' || this.filter.category !== null;
   }
 }

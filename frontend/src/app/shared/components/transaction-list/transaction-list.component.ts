@@ -1,8 +1,8 @@
 import { Component, Input, OnChanges } from '@angular/core';
 
+import { NO_FILTER } from '../../../models/filter';
 import { Transaction } from '../../../models/transaction';
 import { toIsoDate } from '../../../services/finance.service';
-import { Filter } from '../../../tabs/tab2/components/filter-transaction-list/filter-transaction-list.model';
 
 interface TransactionGroup {
   date: string;
@@ -17,7 +17,7 @@ interface TransactionGroup {
 export class TransactionListComponent implements OnChanges {
   /** The newest first, as they come from the API. Null as long as they are unknown. */
   @Input() transactions: Transaction[] | null = null;
-  @Input() filter: Filter = { filterBy: 'all', sortBy: 'newest', category: null };
+  @Input() filter = NO_FILTER;
 
   groups: TransactionGroup[] = [];
 
@@ -44,14 +44,10 @@ export class TransactionListComponent implements OnChanges {
   }
 
   private select(transactions: Transaction[]): Transaction[] {
-    switch (this.filter.filterBy) {
-      case 'income':
-        return transactions.filter(transaction => transaction.amount > 0);
-      case 'expense':
-        return transactions.filter(transaction => transaction.amount < 0);
-      default:
-        return transactions;
-    }
+    const { filterBy, category } = this.filter;
+    return transactions.filter(transaction =>
+      (filterBy === 'all' || filterBy === (transaction.amount > 0 ? 'income' : 'expense')) &&
+      (category === null || category === transaction.category.id));
   }
 
   private sort(transactions: Transaction[]): Transaction[] {

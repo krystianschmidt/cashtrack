@@ -1,55 +1,35 @@
-import {Component, EventEmitter, OnInit, Output, ViewChild} from '@angular/core';
-import {Filter} from "./filter-transaction-list.model";
-import {IonModal} from "@ionic/angular";
+import { Component, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { IonModal } from '@ionic/angular';
+
+import { Filter, NO_FILTER } from '../../../../models/filter';
+import { FinanceService } from '../../../../services/finance.service';
 
 @Component({
   selector: 'filter-transaction-list',
   templateUrl: './filter-transaction-list.component.html',
   styleUrls: ['./filter-transaction-list.component.scss'],
 })
-export class FilterTransactionListComponent  implements OnInit {
-  @Output() filterApplied = new EventEmitter<Filter>();
-  @ViewChild('filterModal', { static: false }) filterModal!: IonModal;
-  resetPending: boolean = false;
+export class FilterTransactionListComponent {
+  @Input() filter = NO_FILTER;
+  @Output() filterChange = new EventEmitter<Filter>();
+  @ViewChild(IonModal) modal!: IonModal;
 
+  /** What the user selects. It only becomes the filter with "Apply". */
+  draft = { ...NO_FILTER };
 
-  filter: Filter = {
-    filterBy: 'all',
-    sortBy: 'newest',
-    category: null,
-  };
+  readonly finance = inject(FinanceService);
 
-  constructor() { }
-
-  ngOnInit() { }
-
-  async openModal() {
-    await this.filterModal.present();
+  open() {
+    this.draft = { ...this.filter };
+    return this.modal.present();
   }
 
-  applyFilter() {
-    const updatedFilter: Filter = { ...this.filter };
-    this.filterApplied.emit(updatedFilter);
-    this.filterModal.dismiss();
+  reset() {
+    this.draft = { ...NO_FILTER };
   }
 
-  resetFilter() {
-    this.filter = {
-      filterBy: 'all',
-      sortBy: 'newest',
-      category: null,
-    };
-  }
-
-  setFilterBy(filterBy: 'income' | 'expense' | 'all') {
-    this.filter.filterBy = filterBy;
-  }
-
-  setSortBy(sortBy: 'highest' | 'lowest' | 'newest' | 'oldest') {
-    this.filter.sortBy = sortBy;
-  }
-
-  setCategory(category: string | null) {
-    this.filter.category = category;
+  apply() {
+    this.filterChange.emit(this.draft);
+    return this.modal.dismiss();
   }
 }
