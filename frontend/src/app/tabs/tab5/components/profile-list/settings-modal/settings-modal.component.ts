@@ -1,7 +1,6 @@
 //settings-modal.component.ts
 import {Component, Input, OnInit} from '@angular/core';
 import {IonRouterOutlet, ModalController, NavController} from "@ionic/angular";
-import {NavLinkComponent} from "../../../../../shared/components/nav-link/nav-link.component";
 import {CurrencyModalComponent} from "./currency-modal/currency-modal.component";
 import {LanguageModalComponent} from "./language-modal/language-modal.component";
 import {ThemeModalComponent} from "./theme-modal/theme-modal.component";
@@ -52,10 +51,7 @@ export class SettingsModalComponent  implements OnInit {
     const component = this.getComponentByPage(page);
     if (component) {
       const modal = await this.modalController.create({
-        component: NavLinkComponent,
-        componentProps: {
-          component: component,
-        },
+        component,
       });
       await modal.present();
       const { data } = await modal.onWillDismiss();

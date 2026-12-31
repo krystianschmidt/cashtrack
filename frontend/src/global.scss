@@ -25,34 +25,8 @@
 @import "~@ionic/angular/css/text-transformation.css";
 @import "~@ionic/angular/css/flex-utils.css";
 
-.position-absolute{
-  position: absolute;
-}
-
-.left-0{
-  left: 0;
-}
-
-.right-0{
-  right: 0;
-}
-
-.bottom-0{
-  bottom: 0;
-}
-
-.top-0{
-  top: 0;
-}
-
 .w-100{
   width: 100%;
-}
-.w-50{
-  width: 50%;
-}
-.w-25{
-  width: 25%;
 }
 .w-75{
   width: 75%;
@@ -64,14 +38,6 @@
 
 .d-grid{
   display: grid;
-}
-
-.justify-items-center{
-  justify-items: center;
-}
-
-.justify-items-end{
-  justify-items: end;
 }
 
 .border-round{
