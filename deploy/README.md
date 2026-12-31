@@ -44,7 +44,7 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | `PROXY_NETWORK` | `proxy` | Docker network of the reverse proxy |
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
 
-5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`.
+5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`. The proxy has to add the headers `X-Forwarded-For` and `X-Forwarded-Proto`, as most of them do by default.
 6. As long as there are no users, the container `cashtrack-backend` writes an invitation code to its log at every start. Register the administrator with it on `/auth/register`. Administrators invite everyone else on their profile page.
 
 ## Backup
