@@ -9,7 +9,7 @@ Every push to `main` goes live without any access to the server from outside. Th
 
 To undo a change, revert its commit on `main`.
 
-Dependabot proposes updates of the backend libraries, the base images and PostgreSQL every week. Merging such a pull request on GitHub is a push to `main` like any other.
+Dependabot proposes updates of the libraries, the base images and PostgreSQL every week. New major versions of the frontend libraries are up to you, see [`dependabot.yml`](../.github/dependabot.yml). Merging such a pull request on GitHub is a push to `main` like any other.
 
 ## Set up a server
 
