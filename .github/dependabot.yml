@@ -1,4 +1,4 @@
-# Maven, npm and the images follow once they are on current major versions
+# npm follows once the frontend is on current major versions
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,4 +7,11 @@ updates:
       interval: weekly
     groups:
       actions:
+        patterns: ["*"]
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      backend:
         patterns: ["*"]
