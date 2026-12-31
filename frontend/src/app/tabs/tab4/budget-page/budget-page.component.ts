@@ -3,6 +3,7 @@ import { IonModal } from '@ionic/angular';
 
 import { Category } from '../../../models/category';
 import { FinanceService } from '../../../services/finance.service';
+import { AMOUNT_PATTERN, parseAmount } from '../../../shared/amount';
 
 @Component({
   selector: 'budget-page',
@@ -12,17 +13,19 @@ import { FinanceService } from '../../../services/finance.service';
 export class BudgetPageComponent {
   @ViewChild(IonModal) modal!: IonModal;
   category?: Category;
-  budget: number | null = null;
+  /** As the user enters it. */
+  budget = '';
 
+  readonly amountPattern = AMOUNT_PATTERN;
   readonly finance = inject(FinanceService);
 
   selectCategory(category: Category) {
     this.category = category;
-    this.budget = category.budget;
+    this.budget = category.budget?.toFixed(2) ?? '';
   }
 
   async saveBudget() {
-    await this.finance.updateCategory({ ...this.category!, budget: this.budget });
+    await this.finance.updateCategory({ ...this.category!, budget: parseAmount(this.budget) });
     await this.modal.dismiss();
   }
 
@@ -32,6 +35,6 @@ export class BudgetPageComponent {
 
   reset() {
     this.category = undefined;
-    this.budget = null;
+    this.budget = '';
   }
 }

@@ -29,18 +29,18 @@ describe('BudgetPageComponent', () => {
 
   it('should start with the current budget of the category', () => {
     component.selectCategory(GROCERIES);
-    expect(component.budget).toBe(300);
+    expect(component.budget).toBe('300.00');
     component.selectCategory(SALARY);
-    expect(component.budget).toBeNull();
+    expect(component.budget).toBe('');
   });
 
   it('should save the budget and close', async () => {
     const dismiss = spyOn(component.modal, 'dismiss');
     component.selectCategory(GROCERIES);
-    component.budget = 250;
+    component.budget = '250,5';
     await component.saveBudget();
 
-    expect(finance.updateCategory).toHaveBeenCalledOnceWith({ ...GROCERIES, budget: 250 });
+    expect(finance.updateCategory).toHaveBeenCalledOnceWith({ ...GROCERIES, budget: 250.5 });
     expect(dismiss).toHaveBeenCalled();
   });
 });
