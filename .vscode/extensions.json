@@ -1,6 +1,7 @@
 {
   "recommendations": [
     "angular.ng-template",
+    "dbaeumer.vscode-eslint",
     "editorconfig.editorconfig",
     "ionic.ionic",
     "vscjava.vscode-java-pack"
