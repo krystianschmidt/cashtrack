@@ -48,7 +48,7 @@ services:
     mem_limit: 512m
 
   db:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-db
     restart: unless-stopped
     environment:
@@ -80,7 +80,7 @@ services:
   # The sessions are left out, because a copy of them would be as good as a password.
   # The backup of the server should pick up the folder "backup", not the live folder "db".
   backup:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-backup
     restart: unless-stopped
     stop_signal: SIGKILL # an unfinished dump is deleted at the next start

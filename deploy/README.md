@@ -9,6 +9,8 @@ Every push to `main` goes live without any access to the server from outside. Th
 
 To undo a change, revert its commit on `main`.
 
+Dependabot proposes updates of the backend libraries, the base images and PostgreSQL every week. Merging such a pull request on GitHub is a push to `main` like any other.
+
 ## Set up a server
 
 You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for HTTPS that runs in a Docker network of its own.
