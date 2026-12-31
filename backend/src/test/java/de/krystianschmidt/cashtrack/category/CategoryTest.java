@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.krystianschmidt.cashtrack.IntegrationTest;
 import de.krystianschmidt.cashtrack.account.Browsers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,18 @@ class CategoryTest {
 
         browser.delete().uri("/categories/{id}", id).exchange().expectStatus().isNoContent();
         browser.get().uri("/categories").exchange().expectBody().jsonPath("$.length()").isEqualTo(1);
+    }
+
+    @Test
+    void areSortedAsInADictionary() {
+        for (String name : List.of("Zoo", "eBay", "Ärzte", "apple")) {
+            create(browser, Map.of("name", name, "icon", "cart", "color", "#000000"));
+        }
+
+        browser.get().uri("/categories").exchange().expectBody()
+                .jsonPath("$[*].name").isEqualTo(List.of("apple", "Ärzte", "eBay", "Zoo"));
+        browser.get().uri("/reports/2026-12").exchange().expectBody()
+                .jsonPath("$.categories[*].category.name").isEqualTo(List.of("apple", "Ärzte", "eBay", "Zoo"));
     }
 
     @Test

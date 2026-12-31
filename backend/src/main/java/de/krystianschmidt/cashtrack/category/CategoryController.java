@@ -48,7 +48,10 @@ class CategoryController {
 
     @GetMapping
     List<CategoryResponse> list(@AuthenticationPrincipal CurrentUser user) {
-        return categories.findByUserIdOrderByName(user.id()).stream().map(CategoryResponse::of).toList();
+        return categories.findByUserId(user.id()).stream()
+                .map(CategoryResponse::of)
+                .sorted(CategoryResponse.BY_NAME)
+                .toList();
     }
 
     @PostMapping
