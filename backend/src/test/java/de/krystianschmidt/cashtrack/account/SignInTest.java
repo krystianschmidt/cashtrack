@@ -1,0 +1,230 @@
+package de.krystianschmidt.cashtrack.account;
+
+import static de.krystianschmidt.cashtrack.account.Browsers.PASSWORD;
+import static de.krystianschmidt.cashtrack.account.Browsers.newUsername;
+import static de.krystianschmidt.cashtrack.account.Browsers.registration;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
+
+import de.krystianschmidt.cashtrack.IntegrationTest;
+import de.krystianschmidt.cashtrack.MovableClock;
+import de.krystianschmidt.cashtrack.account.SessionResponse.Step;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
+
+@IntegrationTest
+class SignInTest {
+
+    @Autowired
+    private Browsers browsers;
+    @Autowired
+    private Invitations invitations;
+    @Autowired
+    private MovableClock clock;
+    @Autowired
+    private JdbcClient jdbc;
+
+    private final String username = newUsername();
+
+    @Test
+    void needsThePasswordAndACode() {
+        RestTestClient browser = browsers.open();
+        assertStep(browser, Step.PASSWORD);
+
+        browsers.register(browser, username);
+        SessionResponse setup = assertStep(browser, Step.TOTP_SETUP);
+        assertThat(setup.setup().uri()).contains(username, setup.setup().key());
+        assertNoAccess(browser);
+
+        SessionResponse done = sendCode(browser, browsers.nextCode(username));
+        assertThat(done.step()).isEqualTo(Step.DONE);
+        assertThat(done.user()).isEqualTo(new SessionResponse.UserResponse(username, "Test User", false));
+        assertThat(done.recoveryCode()).isNotBlank();
+        assertThat(assertStep(browser, Step.DONE).recoveryCode()).isNull();
+        browser.get().uri("/categories").exchange().expectStatus().isOk();
+
+        browser.post().uri("/auth/logout").exchange().expectStatus().isNoContent();
+        assertStep(browser, Step.PASSWORD);
+        assertNoAccess(browser);
+
+        login(browser, username, "wrong").expectStatus().isUnauthorized();
+        assertStep(browser, Step.PASSWORD);
+        login(browser, username.toUpperCase(), PASSWORD).expectStatus().isOk();
+        assertThat(assertStep(browser, Step.TOTP).setup()).isNull();
+        assertNoAccess(browser);
+
+        code(browser, "000000").expectStatus().isUnauthorized();
+        assertNoAccess(browser);
+        assertThat(sendCode(browser, browsers.nextCode(username)).recoveryCode()).isNull();
+        browser.get().uri("/categories").exchange().expectStatus().isOk();
+    }
+
+    @Test
+    void acceptsNoCodeTwice() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        String code = browsers.nextCode(username);
+        sendCode(browser, code);
+
+        RestTestClient other = browsers.open();
+        login(other, username, PASSWORD).expectStatus().isOk();
+        code(other, code).expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void locksTheSecondFactorAfterFiveWrongCodes() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        for (int i = 0; i < 5; i++) {
+            code(browser, "wrong").expectStatus().isUnauthorized();
+        }
+
+        code(browser, browsers.nextCode(username)).expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS)
+                .expectHeader().valueEquals(HttpHeaders.RETRY_AFTER, "31")
+                .expectBody().jsonPath("$.detail").isEqualTo("Too many attempts. Try again in 1 min.");
+        clock.advance(Duration.ofMinutes(1));
+        sendCode(browser, browsers.nextCode(username));
+    }
+
+    @Test
+    void recoveryCodeReplacesALostAuthenticator() {
+        RestTestClient lostPhone = browsers.open();
+        browsers.register(lostPhone, username);
+        String recoveryCode = sendCode(lostPhone, browsers.nextCode(username)).recoveryCode();
+        RestTestClient browser = browsers.open();
+        login(browser, username, PASSWORD).expectStatus().isOk();
+
+        recover(browser, "ABCD-EFGH-IJKL-MNOP").expectStatus().isUnauthorized();
+        assertStep(browser, Step.TOTP);
+        recover(browser, recoveryCode).expectStatus().isOk();
+        SessionResponse setup = assertStep(browser, Step.TOTP_SETUP);
+        assertNoAccess(browser);
+        code(browser, browsers.nextCode(username)).expectStatus().isUnauthorized();
+
+        String newRecoveryCode = sendCode(browser, browsers.nextCode(setup.setup())).recoveryCode();
+        assertThat(newRecoveryCode).isNotBlank().isNotEqualTo(recoveryCode);
+        browser.get().uri("/categories").exchange().expectStatus().isOk();
+        assertStep(lostPhone, Step.PASSWORD);
+        recover(browser, recoveryCode).expectStatus().isUnauthorized();
+        recover(browser, newRecoveryCode).expectStatus().isOk();
+    }
+
+    @Test
+    void onlyTheRecoveryCodeRevealsTheKeyOfTheNewAuthenticator() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        recover(browser, sendCode(browser, browsers.nextCode(username)).recoveryCode()).expectStatus().isOk();
+
+        RestTestClient other = browsers.open();
+        login(other, username, PASSWORD).expectStatus().isOk();
+
+        assertThat(assertStep(other, Step.TOTP).setup()).isNull();
+        sendCode(other, browsers.nextCode(username));
+    }
+
+    @Test
+    void newAuthenticatorIsOnlyForTheUserOfTheRecoveryCode() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        recover(browser, sendCode(browser, browsers.nextCode(username)).recoveryCode()).expectStatus().isOk();
+        SessionResponse setup = assertStep(browser, Step.TOTP_SETUP);
+
+        String otherUsername = newUsername();
+        RestTestClient other = browsers.open();
+        browsers.register(other, otherUsername);
+        sendCode(other, browsers.nextCode(otherUsername));
+        login(browser, otherUsername, PASSWORD).expectStatus().isOk();
+
+        assertStep(browser, Step.TOTP);
+        code(browser, browsers.nextCode(setup.setup())).expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void slowsDownGuessing() {
+        RestTestClient attacker = browsers.open().mutate()
+                .defaultHeader("X-Forwarded-For", "203.0.113.1").build();
+        for (int i = 0; i < 10; i++) {
+            login(attacker, username, "wrong").expectStatus().isUnauthorized();
+        }
+
+        login(attacker, username, "wrong").expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        login(browsers.open(), username, "wrong").expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void changesNeedTheCsrfToken() {
+        RestTestClient browser = browsers.signedIn();
+
+        browser.post().uri("/auth/logout").headers(headers -> headers.set("X-XSRF-TOKEN", "wrong"))
+                .exchange().expectStatus().isForbidden();
+
+        assertStep(browser, Step.DONE);
+    }
+
+    @Test
+    void cookiesAreProtected() {
+        List<String> cookies = browsers.open().post().uri("/auth/register")
+                .header("X-Forwarded-Proto", "https")
+                .body(registration(invitations.create(false).code(), username)).exchange()
+                .expectStatus().isCreated()
+                .returnResult().getResponseHeaders().get(HttpHeaders.SET_COOKIE);
+
+        assertThat(cookies).allSatisfy(cookie -> assertThat(cookie).contains("Secure", "SameSite=Strict"));
+        assertThat(cookies).filteredOn(cookie -> cookie.startsWith("SESSION=")).singleElement(STRING)
+                .contains("HttpOnly", "Max-Age=2592000");
+    }
+
+    @Test
+    void unreadableSessionCountsAsSignedOut() {
+        RestTestClient browser = browsers.signedIn();
+        jdbc.sql("update spring_session_attributes set attribute_bytes = 'from an older version'").update();
+
+        assertStep(browser, Step.PASSWORD);
+        assertNoAccess(browser);
+    }
+
+    @Test
+    void errorsRevealNothingAboutTheDatabase() {
+        login(browsers.open(), "\0", PASSWORD).expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.detail").isEqualTo("This value cannot be stored.");
+        login(browsers.open(), username, PASSWORD).expectStatus().isUnauthorized()
+                .expectBody().jsonPath("$.detail").isEqualTo("Wrong username or password.");
+    }
+
+    private static SessionResponse assertStep(RestTestClient browser, Step step) {
+        SessionResponse session = browser.get().uri("/auth/session").exchange()
+                .expectStatus().isOk()
+                .expectBody(SessionResponse.class).returnResult().getResponseBody();
+        assertThat(session.step()).isEqualTo(step);
+        return session;
+    }
+
+    private static void assertNoAccess(RestTestClient browser) {
+        browser.get().uri("/categories").exchange().expectStatus().isUnauthorized();
+    }
+
+    private static ResponseSpec login(RestTestClient browser, String username, String password) {
+        return browser.post().uri("/auth/login").body(Map.of("username", username, "password", password)).exchange();
+    }
+
+    private static ResponseSpec code(RestTestClient browser, String code) {
+        return browser.post().uri("/auth/totp").body(Map.of("code", code)).exchange();
+    }
+
+    private static SessionResponse sendCode(RestTestClient browser, String code) {
+        return code(browser, code).expectStatus().isOk()
+                .expectBody(SessionResponse.class).returnResult().getResponseBody();
+    }
+
+    private static ResponseSpec recover(RestTestClient browser, String code) {
+        return browser.post().uri("/auth/recovery").body(Map.of("code", code)).exchange();
+    }
+}
