@@ -10,4 +10,6 @@ ion-button[type=submit] {
 .code {
   font-family: monospace;
   overflow-wrap: anywhere;
+  /* Ionic turns the selection off on phones, but the codes have to be copied */
+  user-select: all;
 }
