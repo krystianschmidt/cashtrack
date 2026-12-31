@@ -4,7 +4,7 @@ name: cashtrack
 
 services:
   frontend:
-    image: ghcr.io/krystianschmidt/cashtrack/frontend:da65d5ab7d55
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:83c363c8a5f1
     container_name: cashtrack-frontend
     restart: unless-stopped
     labels:
@@ -25,7 +25,7 @@ services:
     mem_limit: 64m
 
   backend:
-    image: ghcr.io/krystianschmidt/cashtrack/backend:820181135b2b
+    image: ghcr.io/krystianschmidt/cashtrack/backend:602ed2b117ca
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
     labels:
@@ -48,7 +48,7 @@ services:
     mem_limit: 512m
 
   db:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-db
     restart: unless-stopped
     environment:
@@ -80,7 +80,7 @@ services:
   # The sessions are left out, because a copy of them would be as good as a password.
   # The backup of the server should pick up the folder "backup", not the live folder "db".
   backup:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-backup
     restart: unless-stopped
     stop_signal: SIGKILL # an unfinished dump is deleted at the next start
