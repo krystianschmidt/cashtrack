@@ -3,7 +3,6 @@ import { Component, inject, Type } from '@angular/core';
 import { AlertController, IonRouterOutlet, ModalController, NavController } from '@ionic/angular';
 
 import { AuthenticationService } from '../../../../services/authentication.service';
-import { NavLinkComponent } from '../../../../shared/components/nav-link/nav-link.component';
 import { CategoriesModalComponent } from './categories-modal/categories-modal.component';
 import { ExportDataModalComponent } from './export-data-modal/export-data-modal.component';
 import { SettingsModalComponent } from './settings-modal/settings-modal.component';
@@ -29,8 +28,7 @@ export class ProfileListComponent {
   async navigateTo(page: string) {
     const modal = await this.modals.create({
       presentingElement: this.routerOutlet.nativeEl,
-      component: NavLinkComponent,
-      componentProps: { component: PAGES[page] },
+      component: PAGES[page],
     });
     await modal.present();
   }
