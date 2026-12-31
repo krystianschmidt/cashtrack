@@ -3,7 +3,7 @@
 Every push to `main` goes live without any access to the server from outside. The server follows the branch `deploy` and pulls finished images.
 
 1. The [pipeline](../.github/workflows/ci.yml) tests the folder that changed, `backend` or `frontend`, and builds its image. The image tag is the last commit that changed the folder.
-2. It starts the production stack with these images and runs [`smoke-test.sh`](smoke-test.sh) against it.
+2. It starts the production stack with these images and runs [`smoke-test.py`](smoke-test.py) against it.
 3. If that works, [`publish.sh`](publish.sh) writes [`compose.yaml`](compose.yaml) with the new image tags to the branch `deploy`.
 4. The server checks this branch every few minutes and updates the stack when it has changed.
 
@@ -22,6 +22,8 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | Authentication | off |
    | Enable polling | on |
    | Fetch interval | `5m` |
+
+   Portainer only starts to poll after a deployment that has worked. If the first one fails, change the interval once afterwards.
 
 3. Add a stack with the build method *Repository*:
 
@@ -43,6 +45,7 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
 
 5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`.
+6. As long as there are no users, the container `cashtrack-backend` writes an invitation code to its log at every start. Register the administrator with it on `/auth/register`. Administrators invite everyone else on their profile page.
 
 ## Backup
 
@@ -52,6 +55,22 @@ To restore a dump:
 
 ```bash
 docker stop cashtrack-backend
-docker exec cashtrack-backup pg_restore --clean --if-exists --dbname cashtrack /backup/<file>
+docker exec cashtrack-backup sh -c "createdb restored &&
+  pg_restore --exit-on-error --dbname restored /backup/<file> &&
+  dropdb cashtrack &&
+  psql -d postgres -c 'alter database restored rename to cashtrack'"
 docker start cashtrack-backend
+```
+
+The current database is only dropped after the dump has been read completely. Everyone has to sign in again afterwards.
+
+## Lost authenticator app
+
+The recovery code from the registration replaces a lost authenticator app. If that is lost as well, create a new one:
+
+```bash
+docker exec cashtrack-db psql -U cashtrack -c "
+  with created as (select gen_random_uuid()::text as code)
+  update cashtrack.users set totp_recovery_code = encode(sha256(upper(replace(code, '-', ''))::bytea), 'hex')
+  from created where username = '<username>' returning code"
 ```
