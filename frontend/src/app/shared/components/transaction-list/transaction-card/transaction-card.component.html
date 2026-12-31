@@ -1,4 +1,4 @@
-<ion-item (click)="openTransactionDetails()">
+<ion-item button [detail]="false" (click)="openTransactionDetails()">
   <ion-icon slot="start" [name]="transaction.category.icon" [style.color]="transaction.category.color"></ion-icon>
   <ion-label>
     <strong>{{ transaction.category.name }}</strong>
