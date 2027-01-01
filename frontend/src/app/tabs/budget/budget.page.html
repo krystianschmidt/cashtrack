@@ -38,7 +38,7 @@
     }
   </app-loading>
 
-  <ion-modal (didDismiss)="reset()">
+  <ion-modal [attr.aria-label]="texts.budget.set" (didDismiss)="reset()">
     <ng-template>
       <ion-header>
         <ion-toolbar>

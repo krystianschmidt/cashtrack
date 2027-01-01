@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 import type { Page } from '@playwright/test';
 
+import { expectAccessible } from './accessibility';
 import { oneTimePassword } from './one-time-password';
 import { expect, test } from './test';
 
@@ -18,12 +19,14 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     expect(invitation, 'INVITATION contains an unused invitation code').toBeTruthy();
     await page.goto(`/auth/register#${invitation}`);
     await expect(page.getByLabel('Invitation code')).toHaveValue(invitation);
+    await expectAccessible(page);
     await page.getByLabel('Name', { exact: true }).fill('Jane');
     await page.getByLabel('Username').fill(username);
     await page.getByRole('textbox', { name: 'Password' }).fill(password);
     await page.getByRole('button', { name: 'Register' }).click();
 
     await expect(page.getByRole('heading', { name: 'Set up your second factor' })).toBeVisible();
+    await expectAccessible(page);
     key = await page.locator('.code').innerText();
     await page.getByLabel('6-digit code of the app').fill(oneTimePassword(key));
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -38,8 +41,11 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Categories' }).click();
     await page.getByRole('button', { name: 'Create a category' }).click();
     await page.getByLabel('Name').fill('Food');
+    await page.getByRole('radio', { name: 'Fast food' }).check();
+    await expectAccessible(page);
     await closeWith(page, 'Save');
     await expect(page.getByText('Food')).toBeVisible();
+    await expectAccessible(page);
     await closeWith(page, 'Back');
   });
 
@@ -50,6 +56,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('tab', { name: 'Home' }).click();
     await expect(home.getByText('€87.50')).toBeVisible();
     await expect(home.getByText('Pizza')).toBeVisible();
+    await expectAccessible(page);
   });
 
   await test.step('exceed a budget', async () => {
@@ -61,16 +68,29 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await amount.fill('10');
     await closeWith(page, 'Save');
     await expect(page.getByText('€12.50 of €10.00')).toBeVisible();
+    await expectAccessible(page);
 
     await page.getByRole('tab', { name: 'Transactions' }).click();
     await page.getByRole('button', { name: 'See your financial report' }).click();
     await expect(page.getByText('Food is over budget')).toBeVisible();
+    await expectAccessible(page);
     await closeWith(page, 'Back');
+  });
+
+  await test.step('filter the transactions', async () => {
+    const transactions = page.locator('app-transactions');
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await page.getByRole('radio', { name: 'Income' }).check();
+    await expectAccessible(page);
+    await closeWith(page, 'Apply');
+    await expect(transactions.getByText('Cashback')).toBeVisible();
+    await expect(transactions.getByText('Pizza')).toBeHidden();
   });
 
   await test.step('remove a transaction', async () => {
     await page.getByRole('tab', { name: 'Home' }).click();
     await home.getByRole('button', { name: 'Pizza' }).click();
+    await expectAccessible(page);
     const remove = page.getByRole('button', { name: 'Remove' });
     await remove.click();
     await closeWith(page, 'Yes');
@@ -96,6 +116,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.route('/api/**', route => route.abort());
     await home.getByRole('button', { name: 'Previous month' }).click();
     await expect(home.getByText('Your data could not be loaded.')).toBeVisible();
+    await expectAccessible(page);
     await expect(home.getByText('Cashback')).toBeHidden();
     for (const error of browserErrors.splice(0)) {
       expect(error).toContain('Failed to load resource');
@@ -117,6 +138,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
 
   await test.step('change the password', async () => {
     await page.getByRole('button', { name: 'Settings' }).click();
+    await expectAccessible(page);
     await page.getByRole('button', { name: 'Change your password' }).click();
     await page.getByRole('textbox', { name: 'Current password' }).fill(password);
     await page.getByRole('textbox', { name: 'New password' }).fill(randomUUID());
@@ -139,6 +161,7 @@ async function add(page: Page, type: 'expense' | 'income', amount: string, descr
   await page.getByLabel('How much?').fill(amount);
   await choose(page, 'Food');
   await page.getByLabel('Description').fill(description);
+  await expectAccessible(page);
   await closeWith(page, 'Save');
 }
 

@@ -1,25 +1,24 @@
-@if (groups().length > 0) {
-  <ion-list>
-    @for (group of groups(); track $index) {
-      <ion-item-divider>
-        <ion-label>
-          @if (isToday(group.date)) {
-            {{ texts.transactions.today }}
-          } @else if (isYesterday(group.date)) {
-            {{ texts.transactions.yesterday }}
-          } @else {
-            {{ group.date | date: texts.dates.weekday }}
-          }
-        </ion-label>
-      </ion-item-divider>
-      <ion-item-group>
-        @for (transaction of group.transactions; track transaction.id) {
-          <app-transaction-card [transaction]="transaction" />
+@for (group of groups(); track $index) {
+  <div>
+    <ion-item-divider>
+      <ion-label>
+        @if (isToday(group.date)) {
+          {{ texts.transactions.today }}
+        } @else if (isYesterday(group.date)) {
+          {{ texts.transactions.yesterday }}
+        } @else {
+          {{ group.date | date: texts.dates.weekday }}
         }
-      </ion-item-group>
-    }
-  </ion-list>
-} @else if (transactions()) {
+      </ion-label>
+    </ion-item-divider>
+    <ion-list>
+      @for (transaction of group.transactions; track transaction.id) {
+        <app-transaction-card [transaction]="transaction" />
+      }
+    </ion-list>
+  </div>
+}
+@if (groups().length === 0 && transactions()) {
   <p class="ion-padding">
     <ion-text color="medium">
       {{ transactions()!.length === 0 ? texts.transactions.none : texts.transactions.noMatch }}

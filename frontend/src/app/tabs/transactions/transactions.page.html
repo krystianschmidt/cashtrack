@@ -10,7 +10,7 @@
         </ion-col>
         <ion-col class="d-flex ion-justify-content-end">
           <ion-button class="ion-padding-horizontal" [attr.aria-label]="texts.filter.open" (click)="dialog.open()">
-            <ion-icon slot="icon-only" [name]="isFiltered() ? 'filter-circle' : 'filter-outline'" />
+            <ion-icon aria-hidden="true" slot="icon-only" [name]="isFiltered() ? 'filter-circle' : 'filter-outline'" />
           </ion-button>
         </ion-col>
       </ion-row>

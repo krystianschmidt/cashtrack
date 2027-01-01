@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="close()">
-        <ion-icon slot="icon-only" name="chevron-back-outline" />
+        <ion-icon aria-hidden="true" slot="icon-only" name="chevron-back-outline" />
       </ion-button>
     </ion-buttons>
     <ion-title class="ion-text-center">{{ texts.profile.settings }}</ion-title>
@@ -32,15 +32,15 @@
   <h2>{{ texts.security.title }}</h2>
   <ion-list class="border-round">
     <ion-item button [detail]="false" (click)="changePassword()">
-      <ion-icon name="lock-closed-outline" slot="start" />
+      <ion-icon aria-hidden="true" name="lock-closed-outline" slot="start" />
       <ion-label>{{ texts.security.changePassword }}</ion-label>
     </ion-item>
     <ion-item button [detail]="false" (click)="replaceRecoveryCode()">
-      <ion-icon name="key-outline" slot="start" />
+      <ion-icon aria-hidden="true" name="key-outline" slot="start" />
       <ion-label>{{ texts.security.newRecoveryCode }}</ion-label>
     </ion-item>
     <ion-item button [detail]="false" (click)="logOutOtherDevices()">
-      <ion-icon name="phone-portrait-outline" slot="start" />
+      <ion-icon aria-hidden="true" name="phone-portrait-outline" slot="start" />
       <ion-label>{{ texts.security.logOutOthers }}</ion-label>
     </ion-item>
   </ion-list>

@@ -3,47 +3,37 @@ import { FormsModule } from '@angular/forms';
 import {
   IonButton,
   IonButtons,
-  IonCol,
   IonContent,
-  IonGrid,
+  IonFooter,
   IonHeader,
   IonIcon,
   IonInput,
   IonItem,
-  IonLabel,
-  IonList,
-  IonRow,
   IonTitle,
   IonToolbar,
   ModalController,
-  PopoverController,
 } from '@ionic/angular';
 
 import { Category } from '../../../../models/category';
 import { FinanceService } from '../../../../services/finance.service';
+import { CATEGORY_COLORS } from '../../../../shared/category-colors';
 import { CATEGORY_ICONS } from '../../../../shared/icons';
 import { TEXTS } from '../../../../texts/texts';
-import { ColorPickerComponent } from './color-picker/color-picker.component';
-import { IconPickerComponent } from './icon-picker/icon-picker.component';
 
 @Component({
   selector: 'app-edit-category',
   templateUrl: './edit-category.component.html',
-  styleUrl: './pickers.scss',
+  styleUrls: ['../../../../shared/choices.scss', './edit-category.component.scss'],
   imports: [
     FormsModule,
     IonButton,
     IonButtons,
-    IonCol,
     IonContent,
-    IonGrid,
+    IonFooter,
     IonHeader,
     IonIcon,
     IonInput,
     IonItem,
-    IonLabel,
-    IonList,
-    IonRow,
     IonTitle,
     IonToolbar,
   ],
@@ -53,27 +43,16 @@ export class EditCategoryComponent {
   readonly category = input<Category>();
   readonly texts = inject(TEXTS);
 
-  readonly availableIcons = CATEGORY_ICONS.slice(0, 9);
-  readonly availableColors = [
-    '#9B59B6',
-    '#1ABC9C',
-    '#26A65B',
-    '#FF5733',
-    '#FFC300',
-    '#DAF7A6',
-    '#900C3F',
-    '#29ABE2',
-    '#F64747',
-  ];
+  readonly icons = CATEGORY_ICONS;
+  readonly colors = CATEGORY_COLORS;
 
   readonly name = linkedSignal(() => this.category()?.name ?? '');
-  readonly icon = linkedSignal(() => this.category()?.icon ?? this.availableIcons[0]);
-  readonly color = linkedSignal(() => this.category()?.color ?? this.availableColors[0]);
+  readonly icon = linkedSignal(() => this.category()?.icon ?? 'cart');
+  readonly color = linkedSignal(() => this.category()?.color ?? '#9B59B6');
   readonly busy = signal(false);
 
   private readonly finance = inject(FinanceService);
   private readonly modals = inject(ModalController);
-  private readonly popovers = inject(PopoverController);
 
   async save() {
     const category = this.category();
@@ -87,28 +66,6 @@ export class EditCategoryComponent {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  async openIconPicker() {
-    const popover = await this.popovers.create({
-      component: IconPickerComponent,
-      componentProps: { icon: this.icon(), color: this.color() },
-      translucent: true,
-    });
-    await popover.present();
-    const { data } = await popover.onWillDismiss<string>();
-    this.icon.update(icon => data ?? icon);
-  }
-
-  async openColorPicker() {
-    const popover = await this.popovers.create({
-      component: ColorPickerComponent,
-      componentProps: { color: this.color() },
-      translucent: true,
-    });
-    await popover.present();
-    const { data } = await popover.onWillDismiss<string>();
-    this.color.update(color => data ?? color);
   }
 
   cancel() {

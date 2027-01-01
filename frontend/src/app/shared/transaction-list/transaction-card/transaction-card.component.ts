@@ -1,8 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
-import { IonIcon, IonItem, IonLabel, ModalController } from '@ionic/angular';
+import { IonIcon, IonItem, IonLabel } from '@ionic/angular';
 
 import { Transaction } from '../../../models/transaction';
+import { DialogService } from '../../../services/dialog.service';
+import { TEXTS } from '../../../texts/texts';
 import { TransactionDetailComponent } from '../transaction-detail/transaction-detail.component';
 
 @Component({
@@ -14,13 +16,11 @@ import { TransactionDetailComponent } from '../transaction-detail/transaction-de
 export class TransactionCardComponent {
   readonly transaction = input.required<Transaction>();
 
-  private readonly modals = inject(ModalController);
+  private readonly dialogs = inject(DialogService);
+  private readonly texts = inject(TEXTS);
 
-  async openDetails() {
-    const modal = await this.modals.create({
-      component: TransactionDetailComponent,
-      componentProps: { transaction: this.transaction() },
-    });
-    await modal.present();
+  openDetails() {
+    const inputs = { transaction: this.transaction() };
+    return this.dialogs.open(TransactionDetailComponent, this.texts.transaction.title, inputs);
   }
 }

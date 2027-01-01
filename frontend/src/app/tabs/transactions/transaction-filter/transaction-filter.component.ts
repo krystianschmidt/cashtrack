@@ -2,12 +2,8 @@ import { Component, inject, model, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
-  IonChip,
-  IonCol,
   IonContent,
-  IonGrid,
   IonModal,
-  IonRow,
   IonSelect,
   IonSelectOption,
 } from '@ionic/angular';
@@ -19,15 +15,12 @@ import { TEXTS } from '../../../texts/texts';
 @Component({
   selector: 'app-transaction-filter',
   templateUrl: './transaction-filter.component.html',
+  styleUrls: ['../../../shared/choices.scss', './transaction-filter.component.scss'],
   imports: [
     FormsModule,
     IonButton,
-    IonChip,
-    IonCol,
     IonContent,
-    IonGrid,
     IonModal,
-    IonRow,
     IonSelect,
     IonSelectOption,
   ],
@@ -36,6 +29,9 @@ export class TransactionFilterComponent {
   readonly filter = model(NO_FILTER);
   /** What the user selects. It only becomes the filter with "Apply". */
   readonly draft = signal(NO_FILTER);
+
+  readonly kinds = ['all', 'income', 'expense'] as const;
+  readonly orders = ['newest', 'oldest', 'highest', 'lowest'] as const;
 
   readonly modal = viewChild.required(IonModal);
   readonly finance = inject(FinanceService);

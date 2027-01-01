@@ -17,6 +17,7 @@ import {
 } from '@ionic/angular';
 
 import { Category } from '../../../models/category';
+import { DialogService } from '../../../services/dialog.service';
 import { FinanceService } from '../../../services/finance.service';
 import { LoadingComponent } from '../../../shared/loading/loading.component';
 import { TEXTS } from '../../../texts/texts';
@@ -45,12 +46,19 @@ import { EditCategoryComponent } from './edit-category/edit-category.component';
 export class CategoriesComponent {
   readonly finance = inject(FinanceService);
   readonly texts = inject(TEXTS);
+  private readonly dialogs = inject(DialogService);
   private readonly modals = inject(ModalController);
 
   /** Without a category, the dialog creates a new one. */
-  async edit(category?: Category) {
-    const modal = await this.modals.create({ component: EditCategoryComponent, componentProps: { category } });
-    await modal.present();
+  edit(category?: Category) {
+    const { edit, new: create } = this.texts.categories;
+    return this.dialogs.open(EditCategoryComponent, category ? edit : create, { category });
+  }
+
+  async delete({ id, name }: Category) {
+    if (await this.dialogs.confirm(this.texts.categories.reallyRemove(name))) {
+      await this.finance.deleteCategory(id);
+    }
   }
 
   close() {

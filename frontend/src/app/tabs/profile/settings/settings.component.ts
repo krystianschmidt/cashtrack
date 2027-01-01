@@ -1,4 +1,4 @@
-import { Component, inject, Type } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -55,11 +55,11 @@ export class SettingsComponent {
   }
 
   changePassword() {
-    return this.open(ChangePasswordComponent);
+    return this.dialogs.open(ChangePasswordComponent, this.texts.security.changePassword);
   }
 
   replaceRecoveryCode() {
-    return this.open(ReplaceRecoveryCodeComponent);
+    return this.dialogs.open(ReplaceRecoveryCodeComponent, this.texts.security.newRecoveryCode);
   }
 
   async logOutOtherDevices() {
@@ -76,10 +76,5 @@ export class SettingsComponent {
   /** The app reads the language when it starts. */
   restart() {
     location.reload();
-  }
-
-  private async open(component: Type<unknown>) {
-    const modal = await this.modals.create({ component });
-    await modal.present();
   }
 }

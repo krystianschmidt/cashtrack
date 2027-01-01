@@ -49,7 +49,7 @@ describe('SettingsComponent', () => {
     for (const value of ['dark', null]) {
       select(theme, value);
       expect(chosenTheme()).toBe(value);
-      expect(document.documentElement.classList.contains('dark')).toBe(value === 'dark');
+      expect(document.documentElement.classList.contains('ion-palette-dark')).toBe(value === 'dark');
     }
   });
 

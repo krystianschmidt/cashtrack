@@ -38,7 +38,7 @@
           <ion-col size="auto">
             <ion-row class="income ion-align-items-center">
               <ion-col size="auto">
-                <ion-icon name="trending-up-outline" />
+                <ion-icon aria-hidden="true" name="trending-up-outline" />
               </ion-col>
               <ion-col size="auto">
                 <ion-row>{{ texts.transactions.income }}</ion-row>
@@ -49,7 +49,7 @@
           <ion-col size="auto">
             <ion-row class="expenses ion-align-items-center">
               <ion-col size="auto">
-                <ion-icon name="trending-down-outline" />
+                <ion-icon aria-hidden="true" name="trending-down-outline" />
               </ion-col>
               <ion-col size="auto">
                 <ion-row>{{ texts.transactions.expenses }}</ion-row>
@@ -62,7 +62,7 @@
 
       @if (finance.transactions(); as transactions) {
         <ion-row>
-          <h5>{{ texts.tabs.transactions }}</h5>
+          <h2 class="heading">{{ texts.tabs.transactions }}</h2>
         </ion-row>
         <ion-row>
           <app-transaction-list class="w-100" [transactions]="transactions" />

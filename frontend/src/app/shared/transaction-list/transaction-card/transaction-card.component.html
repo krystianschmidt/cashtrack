@@ -1,5 +1,6 @@
 <ion-item button [detail]="false" (click)="openDetails()">
-  <ion-icon slot="start" [name]="transaction().category.icon" [style.color]="transaction().category.color" />
+  <ion-icon aria-hidden="true" slot="start" [name]="transaction().category.icon"
+            [style.color]="transaction().category.color" />
   <ion-label>
     <strong>{{ transaction().category.name }}</strong>
     <p>{{ transaction().description }}</p>

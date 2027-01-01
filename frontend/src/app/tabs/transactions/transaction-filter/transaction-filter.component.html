@@ -1,67 +1,46 @@
-<ion-modal [initialBreakpoint]="0.75" [breakpoints]="[0, 0.25, 0.5, 0.75]">
+<ion-modal [attr.aria-label]="texts.filter.title" [initialBreakpoint]="0.75" [breakpoints]="[0, 0.25, 0.5, 0.75]">
   <ng-template>
-    <ion-content>
-      <ion-grid>
-        <ion-row class="ion-align-items-center ion-padding-bottom">
-          <ion-col>{{ texts.filter.title }}</ion-col>
-          <ion-col class="d-flex ion-justify-content-end">
-            <ion-chip (click)="reset()">{{ texts.actions.reset }}</ion-chip>
-          </ion-col>
-        </ion-row>
-        <ion-row>{{ texts.filter.filterBy }}</ion-row>
-        <ion-row class="ion-padding-bottom">
-          <ion-col>
-            <ion-chip [outline]="draft().filterBy !== 'all'" (click)="change({ filterBy: 'all' })">
-              {{ texts.filter.all }}
-            </ion-chip>
-          </ion-col>
-          <ion-col>
-            <ion-chip [outline]="draft().filterBy !== 'income'" (click)="change({ filterBy: 'income' })">
-              {{ texts.filter.income }}
-            </ion-chip>
-          </ion-col>
-          <ion-col>
-            <ion-chip [outline]="draft().filterBy !== 'expense'" (click)="change({ filterBy: 'expense' })">
-              {{ texts.filter.expense }}
-            </ion-chip>
-          </ion-col>
-        </ion-row>
-        <ion-row>{{ texts.filter.sortBy }}</ion-row>
-        <ion-row class="ion-padding-bottom">
-          <ion-col>
-            <ion-chip [outline]="draft().sortBy !== 'highest'" (click)="change({ sortBy: 'highest' })">
-              {{ texts.filter.highest }}
-            </ion-chip>
-          </ion-col>
-          <ion-col>
-            <ion-chip [outline]="draft().sortBy !== 'lowest'" (click)="change({ sortBy: 'lowest' })">
-              {{ texts.filter.lowest }}
-            </ion-chip>
-          </ion-col>
-          <ion-col>
-            <ion-chip [outline]="draft().sortBy !== 'newest'" (click)="change({ sortBy: 'newest' })">
-              {{ texts.filter.newest }}
-            </ion-chip>
-          </ion-col>
-          <ion-col>
-            <ion-chip [outline]="draft().sortBy !== 'oldest'" (click)="change({ sortBy: 'oldest' })">
-              {{ texts.filter.oldest }}
-            </ion-chip>
-          </ion-col>
-        </ion-row>
-        <ion-row class="ion-padding-bottom">
-          <ion-select [label]="texts.filter.category" interface="popover" [ngModel]="draft().category"
-                      (ngModelChange)="change({ category: $event })">
-            <ion-select-option [value]="null">{{ texts.filter.all }}</ion-select-option>
-            @for (category of finance.categories(); track category.id) {
-              <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
-            }
-          </ion-select>
-        </ion-row>
-        <ion-row>
-          <ion-button class="w-100" (click)="apply()">{{ texts.actions.apply }}</ion-button>
-        </ion-row>
-      </ion-grid>
+    <ion-content class="ion-padding">
+      <div class="heading">
+        <h2>{{ texts.filter.title }}</h2>
+        <ion-button fill="clear" (click)="reset()">{{ texts.actions.reset }}</ion-button>
+      </div>
+
+      <fieldset>
+        <legend>{{ texts.filter.filterBy }}</legend>
+        <div class="chips">
+          @for (kind of kinds; track kind) {
+            <label>
+              <input type="radio" name="filterBy" [checked]="kind === draft().filterBy"
+                     (change)="change({ filterBy: kind })" />
+              {{ texts.filter[kind] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ texts.filter.sortBy }}</legend>
+        <div class="chips">
+          @for (order of orders; track order) {
+            <label>
+              <input type="radio" name="sortBy" [checked]="order === draft().sortBy"
+                     (change)="change({ sortBy: order })" />
+              {{ texts.filter[order] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <ion-select [label]="texts.filter.category" interface="popover" [ngModel]="draft().category"
+                  (ngModelChange)="change({ category: $event })">
+        <ion-select-option [value]="null">{{ texts.filter.all }}</ion-select-option>
+        @for (category of finance.categories(); track category.id) {
+          <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
+        }
+      </ion-select>
+
+      <ion-button expand="block" class="ion-margin-top" (click)="apply()">{{ texts.actions.apply }}</ion-button>
     </ion-content>
   </ng-template>
 </ion-modal>

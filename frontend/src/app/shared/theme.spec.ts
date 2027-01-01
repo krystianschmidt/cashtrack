@@ -1,21 +1,41 @@
-import { applyTheme, chooseTheme, chosenTheme } from './theme';
+import { chooseTheme, chosenTheme, startTheme } from './theme';
 
 describe('theme', () => {
-  const { classList } = document.documentElement;
+  const { classList, style } = document.documentElement;
+  const device = { matches: false, addEventListener: vi.fn() };
 
-  afterEach(() => chooseTheme(null));
+  beforeEach(() => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue(device as unknown as MediaQueryList);
+    device.matches = false;
+  });
+
+  afterEach(() => {
+    chooseTheme(null);
+    vi.restoreAllMocks();
+  });
+
+  function expectDark(dark: boolean) {
+    expect(classList.contains('ion-palette-dark')).toBe(dark);
+    expect(style.colorScheme).toBe(dark ? 'dark' : 'light');
+  }
 
   it('should follow the device until the user chooses something else', () => {
-    applyTheme();
+    startTheme();
     expect(chosenTheme()).toBeNull();
-    expect([classList.contains('light'), classList.contains('dark')]).toEqual([false, false]);
+    expectDark(false);
 
-    chooseTheme('dark');
-    expect(chosenTheme()).toBe('dark');
-    expect([classList.contains('light'), classList.contains('dark')]).toEqual([false, true]);
+    const [event, deviceChanges] = device.addEventListener.mock.calls[0];
+    expect(event).toBe('change');
+    device.matches = true;
+    deviceChanges();
+    expectDark(true);
 
     chooseTheme('light');
-    expect([classList.contains('light'), classList.contains('dark')]).toEqual([true, false]);
+    expect(chosenTheme()).toBe('light');
+    expectDark(false);
+    device.matches = false;
+    chooseTheme('dark');
+    expectDark(true);
   });
 
   it('should ignore a theme that does not exist', () => {

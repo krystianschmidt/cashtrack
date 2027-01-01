@@ -18,10 +18,19 @@ export function chooseTheme(theme: Theme | null) {
   applyTheme();
 }
 
-/** Tells the styles in theme/variables.scss which colors to use. */
-export function applyTheme() {
-  const chosen = chosenTheme();
-  for (const theme of THEMES) {
-    document.documentElement.classList.toggle(theme, theme === chosen);
-  }
+function applyTheme() {
+  const theme = chosenTheme() ?? (darkDevice().matches ? 'dark' : 'light');
+  const { classList, style } = document.documentElement;
+  classList.toggle('ion-palette-dark', theme === 'dark');
+  style.colorScheme = theme;
+}
+
+/** Applies the theme now and whenever the device changes its own one, for example in the evening. */
+export function startTheme() {
+  applyTheme();
+  darkDevice().addEventListener('change', applyTheme);
+}
+
+function darkDevice(): MediaQueryList {
+  return matchMedia('(prefers-color-scheme: dark)');
 }

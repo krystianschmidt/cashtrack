@@ -17,6 +17,12 @@ ion-progress-bar {
   transition: opacity .2s .3s;
 }
 
+/* Also readable on the colored background of some dialogs */
+ion-button {
+  --color: currentColor;
+  --border-color: currentColor;
+}
+
 @keyframes appear {
   from {
     opacity: 0;

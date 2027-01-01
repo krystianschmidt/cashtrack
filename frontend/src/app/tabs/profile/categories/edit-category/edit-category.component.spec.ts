@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController, PopoverController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular';
 
 import { GROCERIES } from '../../../../../testing/samples';
 import { FinanceService } from '../../../../services/finance.service';
@@ -8,7 +8,6 @@ import { EditCategoryComponent } from './edit-category.component';
 describe('EditCategoryComponent', () => {
   const finance = { createCategory: vi.fn(), updateCategory: vi.fn() };
   const modals = { dismiss: vi.fn() };
-  const popovers = { create: vi.fn() };
   let component: EditCategoryComponent;
   let fixture: ComponentFixture<EditCategoryComponent>;
 
@@ -18,7 +17,6 @@ describe('EditCategoryComponent', () => {
       providers: [
         { provide: FinanceService, useValue: finance },
         { provide: ModalController, useValue: modals },
-        { provide: PopoverController, useValue: popovers },
       ],
     });
     fixture = TestBed.createComponent(EditCategoryComponent);
@@ -52,15 +50,17 @@ describe('EditCategoryComponent', () => {
     expect(component.busy()).toBe(false);
   });
 
-  it('should keep the icon if the user closes the list of icons', async () => {
-    const popover = { present: vi.fn(), onWillDismiss: vi.fn() };
-    popovers.create.mockResolvedValue(popover);
+  it('should offer icons and colors that screen readers can name', async () => {
+    fixture.componentRef.setInput('category', GROCERIES);
+    await fixture.whenStable();
+    const form: HTMLElement = fixture.nativeElement;
+    const radio = (name: string) => form.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!;
+    expect(radio('Shopping cart').checked).toBe(true);
+    expect(radio('Green').checked).toBe(true);
 
-    popover.onWillDismiss.mockResolvedValue({ data: 'gift' });
-    await component.openIconPicker();
-    popover.onWillDismiss.mockResolvedValue({ data: undefined });
-    await component.openIconPicker();
-
+    radio('Gift').click();
+    radio('Dark blue').click();
     expect(component.icon()).toBe('gift');
+    expect(component.color()).toBe('#34495E');
   });
 });

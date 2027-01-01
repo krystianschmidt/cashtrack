@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { Component, inject, LOCALE_ID, Type } from '@angular/core';
+import { Component, inject, LOCALE_ID } from '@angular/core';
 import {
   AlertController,
   IonCol,
@@ -10,12 +10,10 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonRouterOutlet,
   IonRow,
   IonText,
   IonTitle,
   IonToolbar,
-  ModalController,
   NavController,
 } from '@ionic/angular';
 
@@ -53,16 +51,14 @@ export class ProfilePage {
   private readonly dialogs = inject(DialogService);
   private readonly finance = inject(FinanceService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly modals = inject(ModalController);
   private readonly navigation = inject(NavController);
-  private readonly routerOutlet = inject(IonRouterOutlet);
 
   openCategories() {
-    return this.open(CategoriesComponent);
+    return this.dialogs.open(CategoriesComponent, this.texts.profile.categories);
   }
 
   openSettings() {
-    return this.open(SettingsComponent);
+    return this.dialogs.open(SettingsComponent, this.texts.profile.settings);
   }
 
   async export() {
@@ -89,10 +85,5 @@ export class ProfilePage {
       await this.authentication.logout();
       await this.navigation.navigateRoot(this.authentication.page());
     }
-  }
-
-  private async open(component: Type<unknown>) {
-    const modal = await this.modals.create({ component, presentingElement: this.routerOutlet.nativeEl });
-    await modal.present();
   }
 }

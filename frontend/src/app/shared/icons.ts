@@ -87,7 +87,9 @@ const categoryIcons = {
   planet,
 };
 
-export const CATEGORY_ICONS = Object.keys(categoryIcons);
+export type CategoryIcon = keyof typeof categoryIcons;
+
+export const CATEGORY_ICONS = Object.keys(categoryIcons) as CategoryIcon[];
 
 /** Icons only work if they are listed here. */
 export function registerIcons() {

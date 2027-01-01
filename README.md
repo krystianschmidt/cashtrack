@@ -79,7 +79,7 @@ cd backend && ./mvnw verify             # needs Docker for a PostgreSQL of its o
 cd frontend && npm run lint && npm run test:ci
 ```
 
-The end-to-end tests use the finished images in Chrome. They register a user, so they need an invitation code from the log or from the profile page of an administrator:
+The end-to-end tests use the finished images in Chrome, and check with [axe](https://github.com/dequelabs/axe-core) that the pages are easy to read and that everything has a name for screen readers. They register a user, so they need an invitation code from the log or from the profile page of an administrator:
 
 ```bash
 docker compose up --build --detach

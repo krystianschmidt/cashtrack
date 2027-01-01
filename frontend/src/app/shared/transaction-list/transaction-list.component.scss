@@ -3,6 +3,7 @@ ion-list {
 }
 
 ion-item-divider {
+  --color: var(--ion-color-medium);
   position: sticky;
   top: 0;
   z-index: 999;

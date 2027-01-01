@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AlertController, IonRouterOutlet, NavController } from '@ionic/angular';
+import { AlertController, NavController } from '@ionic/angular';
 
 import { fakeFinance } from '../../../testing/fake-finance';
 import { AuthenticationService } from '../../services/authentication.service';
@@ -25,7 +25,6 @@ describe('ProfilePage', () => {
         { provide: AlertController, useValue: alerts },
         { provide: DialogService, useValue: dialogs },
         { provide: FinanceService, useValue: finance },
-        { provide: IonRouterOutlet, useValue: {} },
         { provide: NavController, useValue: navigation },
       ],
     });

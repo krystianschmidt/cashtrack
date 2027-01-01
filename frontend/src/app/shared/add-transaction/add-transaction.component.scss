@@ -4,7 +4,8 @@
   left: 0;
   width: 100%;
   padding: 16px;
-  background: var(--ion-background-color);
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #000);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
 }
@@ -17,8 +18,10 @@ form > ion-input {
 
 .expense {
   --background: var(--ion-color-danger);
+  --color: var(--ion-color-danger-contrast);
 }
 
 .income {
   --background: var(--ion-color-success);
+  --color: var(--ion-color-success-contrast);
 }

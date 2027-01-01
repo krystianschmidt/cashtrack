@@ -5,13 +5,12 @@ import {
   IonFabList,
   IonIcon,
   IonLabel,
-  IonRouterOutlet,
   IonTabBar,
   IonTabButton,
   IonTabs,
-  ModalController,
 } from '@ionic/angular';
 
+import { DialogService } from '../services/dialog.service';
 import { AddTransactionComponent } from '../shared/add-transaction/add-transaction.component';
 import { TEXTS } from '../texts/texts';
 
@@ -22,15 +21,10 @@ import { TEXTS } from '../texts/texts';
 })
 export class TabsPage {
   readonly texts = inject(TEXTS);
-  private readonly modals = inject(ModalController);
-  private readonly routerOutlet = inject(IonRouterOutlet);
+  private readonly dialogs = inject(DialogService);
 
-  async addTransaction(isExpense: boolean) {
-    const modal = await this.modals.create({
-      presentingElement: this.routerOutlet.nativeEl,
-      component: AddTransactionComponent,
-      componentProps: { isExpense },
-    });
-    await modal.present();
+  addTransaction(isExpense: boolean) {
+    const { addExpense, addIncome } = this.texts.transaction;
+    return this.dialogs.open(AddTransactionComponent, isExpense ? addExpense : addIncome, { isExpense });
   }
 }

@@ -1,15 +1,16 @@
 <ion-card>
   <ion-item lines="none">
-    <ion-icon slot="start" [name]="budget().category.icon" [style.color]="budget().category.color" />
+    <ion-icon aria-hidden="true" slot="start" [name]="budget().category.icon" [style.color]="budget().category.color" />
     <ion-label>
       <h2>{{ budget().category.name }}</h2>
       <p>{{ texts.budget.used((budget().expenses | currency)!, (budget().category.budget | currency)!) }}</p>
     </ion-label>
-    <ion-button slot="end" size="default" fill="clear" color="danger" [attr.aria-label]="texts.budget.remove"
-                (click)="delete()">
-      <ion-icon slot="icon-only" name="trash-outline" />
+    <ion-button slot="end" size="default" fill="clear" color="danger"
+                [attr.aria-label]="texts.budget.remove + ': ' + budget().category.name" (click)="delete()">
+      <ion-icon aria-hidden="true" slot="icon-only" name="trash-outline" />
     </ion-button>
   </ion-item>
-  <ion-progress-bar [value]="budget().expenses / budget().category.budget!"
+  <ion-progress-bar [attr.aria-label]="budget().category.name"
+                    [value]="budget().expenses / budget().category.budget!"
                     [color]="budget().budgetExceeded ? 'danger' : 'primary'" />
 </ion-card>

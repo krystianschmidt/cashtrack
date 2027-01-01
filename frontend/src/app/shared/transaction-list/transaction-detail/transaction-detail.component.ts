@@ -57,12 +57,8 @@ export class TransactionDetailComponent {
   }
 
   async edit() {
-    const modal = await this.modals.create({
-      component: AddTransactionComponent,
-      componentProps: { transaction: this.transaction(), isExpense: this.isExpense() },
-    });
-    await modal.present();
-    if ((await modal.onDidDismiss()).role === 'saved') {
+    const inputs = { transaction: this.transaction(), isExpense: this.isExpense() };
+    if (await this.dialogs.open(AddTransactionComponent, this.texts.actions.edit, inputs) === 'saved') {
       await this.close();
     }
   }

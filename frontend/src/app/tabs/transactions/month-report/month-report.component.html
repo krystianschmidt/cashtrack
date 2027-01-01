@@ -1,12 +1,12 @@
 <ion-button [disabled]="!finance.report()" (click)="modal().present()">{{ texts.report.open }}</ion-button>
 
-<ion-modal>
+<ion-modal [attr.aria-label]="texts.report.open">
   <ng-template>
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
           <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="modal().dismiss()">
-            <ion-icon slot="icon-only" name="chevron-back-outline" />
+            <ion-icon aria-hidden="true" slot="icon-only" name="chevron-back-outline" />
           </ion-button>
         </ion-buttons>
         <ion-title class="ion-text-center">{{ texts.report.title((finance.month() | date: 'MMMM y')!) }}</ion-title>

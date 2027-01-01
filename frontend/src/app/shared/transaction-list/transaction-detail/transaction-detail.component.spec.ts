@@ -8,8 +8,8 @@ import { LANGUAGE } from '../../../texts/texts';
 import { TransactionDetailComponent } from './transaction-detail.component';
 
 describe('TransactionDetailComponent', () => {
-  const dialogs = { confirm: vi.fn() };
-  const modals = { create: vi.fn(), dismiss: vi.fn() };
+  const dialogs = { confirm: vi.fn(), open: vi.fn() };
+  const modals = { dismiss: vi.fn() };
   const finance = { deleteTransaction: vi.fn() };
   let component: TransactionDetailComponent;
   let fixture: ComponentFixture<TransactionDetailComponent>;
@@ -29,11 +29,6 @@ describe('TransactionDetailComponent', () => {
     await fixture.whenStable();
   });
 
-  /** A dialog that the user closes like this. */
-  function dialog(role: string) {
-    return { present: async () => {}, onDidDismiss: async () => ({ role }) };
-  }
-
   it('should show the transaction', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('-€42.50');
@@ -41,6 +36,14 @@ describe('TransactionDetailComponent', () => {
     expect(text).toContain('Expense');
     expect(text).toContain('Groceries');
     expect(text).toContain('Weekly shopping');
+  });
+
+  it('should leave out an empty description', async () => {
+    expect(fixture.nativeElement.textContent).toContain('Description');
+    fixture.componentRef.setInput('transaction', { ...EXPENSE, description: '' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Description');
   });
 
   it('should show texts, dates and amounts in the same language', async () => {
@@ -73,11 +76,11 @@ describe('TransactionDetailComponent', () => {
   });
 
   it('should close when the transaction has changed, because it shows the old one', async () => {
-    modals.create.mockResolvedValue(dialog('cancel'));
+    dialogs.open.mockResolvedValue('cancel');
     await component.edit();
     expect(modals.dismiss).not.toHaveBeenCalled();
 
-    modals.create.mockResolvedValue(dialog('saved'));
+    dialogs.open.mockResolvedValue('saved');
     await component.edit();
     expect(modals.dismiss).toHaveBeenCalled();
   });

@@ -68,11 +68,19 @@ describe('AddTransactionComponent', () => {
   });
 
   it('should accept only amounts in euros and cents', async () => {
-    await fixture.whenStable();
-    const amount = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm).controls['amount'];
-    for (const [value, valid] of [['12,50', true], ['12.50', true], ['12.345', false], ['0', false], ['', false]]) {
-      amount.setValue(value);
-      expect(amount.valid, `${value}`).toBe(valid);
-    }
+    await expectValidation('amount', [['12,50', true], ['12.50', true], ['12.345', false], ['0', false], ['', false]]);
   });
+
+  it('should notice typos in the year', async () => {
+    await expectValidation('date', [['2026-01-15', true], ['0202-01-15', false], ['12026-01-15', false], ['', false]]);
+  });
+
+  async function expectValidation(name: string, values: [value: string, valid: boolean][]) {
+    await fixture.whenStable();
+    const field = fixture.debugElement.query(By.directive(NgForm)).injector.get(NgForm).controls[name];
+    for (const [value, valid] of values) {
+      field.setValue(value);
+      expect(field.valid, value).toBe(valid);
+    }
+  }
 });

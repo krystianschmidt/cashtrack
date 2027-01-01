@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-button color="medium" (click)="cancel()">
-        <ion-icon slot="start" name="chevron-back-outline" />
+        <ion-icon aria-hidden="true" slot="start" name="chevron-back-outline" />
         {{ texts.actions.cancel }}
       </ion-button>
     </ion-buttons>
@@ -34,6 +34,7 @@
       }
       <ion-item>
         <ion-input [label]="texts.transaction.date" labelPlacement="stacked" name="date" [(ngModel)]="date" type="date"
+                   min="2000-01-01" max="2099-12-31" pattern="20\d\d-.*" [errorText]="texts.transaction.invalidDate"
                    required />
       </ion-item>
       <ion-item>

@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { IonItemDivider, IonItemGroup, IonLabel, IonList, IonText } from '@ionic/angular';
+import { IonItemDivider, IonLabel, IonList, IonText } from '@ionic/angular';
 
 import { Filter, NO_FILTER } from '../../models/filter';
 import { Transaction } from '../../models/transaction';
@@ -17,7 +17,7 @@ interface TransactionGroup {
   selector: 'app-transaction-list',
   templateUrl: './transaction-list.component.html',
   styleUrl: './transaction-list.component.scss',
-  imports: [DatePipe, IonItemDivider, IonItemGroup, IonLabel, IonList, IonText, TransactionCardComponent],
+  imports: [DatePipe, IonItemDivider, IonLabel, IonList, IonText, TransactionCardComponent],
 })
 export class TransactionListComponent {
   /** The newest first, as they come from the API. Undefined as long as they are unknown. */

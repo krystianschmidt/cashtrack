@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="cancel()">
-        <ion-icon slot="icon-only" name="chevron-back-outline" />
+        <ion-icon aria-hidden="true" slot="icon-only" name="chevron-back-outline" />
       </ion-button>
     </ion-buttons>
     <ion-title class="ion-text-center">{{ category() ? texts.categories.edit : texts.categories.new }}</ion-title>
@@ -10,72 +10,45 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <form #form="ngForm" (ngSubmit)="save()">
-    <ion-list class="border-round">
-      <ion-item>
-        <ion-icon slot="start" [name]="icon()" [style.color]="color()" />
-        <ion-input [label]="texts.categories.name" labelPlacement="floating" name="name" [(ngModel)]="name"
-                   maxlength="50" required />
-      </ion-item>
+  <form #form="ngForm" id="category-form" (ngSubmit)="save()">
+    <ion-item>
+      <ion-icon aria-hidden="true" slot="start" [name]="icon()" [style.color]="color()" />
+      <ion-input [label]="texts.categories.name" labelPlacement="floating" name="name" [(ngModel)]="name"
+                 maxlength="50" required />
+    </ion-item>
 
-      <ion-item>
-        <ion-grid>
-          <ion-row>
-            <ion-col size="3" class="ion-align-self-center">
-              <ion-label>{{ texts.categories.icon }}</ion-label>
-            </ion-col>
-            <ion-col size="9">
-              <ion-grid>
-                <ion-row>
-                  @for (available of availableIcons; track available) {
-                    <ion-col size="4" class="icon-container" (click)="icon.set(available)">
-                      <ion-icon [name]="available" [style.color]="available === icon() ? color() : null"
-                                [class.selected]="available === icon()" />
-                    </ion-col>
-                  }
-                </ion-row>
-              </ion-grid>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col size="3" />
-            <ion-col size="9" class="ion-text-center">
-              <ion-button fill="clear" size="small" (click)="openIconPicker()">{{ texts.categories.more }}</ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </ion-item>
+    <fieldset>
+      <legend>{{ texts.categories.icon }}</legend>
+      <div class="tiles">
+        @for (available of icons; track available) {
+          <label>
+            <input type="radio" name="icon" [attr.aria-label]="texts.icons[available]" [checked]="available === icon()"
+                   (change)="icon.set(available)" />
+            <ion-icon [name]="available" aria-hidden="true" />
+          </label>
+        }
+      </div>
+    </fieldset>
 
-      <ion-item>
-        <ion-grid>
-          <ion-row>
-            <ion-col size="3" class="ion-align-self-center">
-              <ion-label>{{ texts.categories.color }}</ion-label>
-            </ion-col>
-            <ion-col size="9">
-              <ion-grid>
-                <ion-row>
-                  @for (available of availableColors; track available) {
-                    <ion-col size="4" class="color-container" (click)="color.set(available)">
-                      <div [style.background-color]="available" [class.selected]="available === color()"></div>
-                    </ion-col>
-                  }
-                </ion-row>
-              </ion-grid>
-            </ion-col>
-          </ion-row>
-          <ion-row>
-            <ion-col size="3" />
-            <ion-col size="9" class="ion-text-center">
-              <ion-button fill="clear" size="small" (click)="openColorPicker()">{{ texts.categories.more }}</ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </ion-item>
-
-      <ion-item class="d-grid ion-justify-content-center">
-        <ion-button size="medium" type="submit" [disabled]="form.invalid || busy()">{{ texts.actions.save }}</ion-button>
-      </ion-item>
-    </ion-list>
+    <fieldset>
+      <legend>{{ texts.categories.color }}</legend>
+      <div class="tiles">
+        @for (available of colors; track available) {
+          <label>
+            <input type="radio" name="color" [attr.aria-label]="texts.colors[available]"
+                   [checked]="available === color()" (change)="color.set(available)" />
+            <span class="color" [style.background-color]="available"></span>
+          </label>
+        }
+      </div>
+    </fieldset>
   </form>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar class="ion-padding-horizontal">
+    <ion-button type="submit" form="category-form" expand="block" [disabled]="form.invalid || busy()">
+      {{ texts.actions.save }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

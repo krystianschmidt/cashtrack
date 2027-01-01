@@ -3,15 +3,22 @@
   padding-left: 20px;
 }
 
+.heading {
+  font-size: 1rem;
+}
+
 .income,
 .expenses {
+  padding-inline: 4px 12px;
   border-radius: 28px;
 }
 
 .income {
   background: var(--ion-color-success);
+  color: var(--ion-color-success-contrast);
 }
 
 .expenses {
   background: var(--ion-color-danger);
+  color: var(--ion-color-danger-contrast);
 }

@@ -3,9 +3,9 @@ ion-icon {
 }
 
 .income {
-  color: green;
+  color: var(--income-color);
 }
 
 .expense {
-  color: red;
+  color: var(--expense-color);
 }

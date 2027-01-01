@@ -1,3 +1,6 @@
+import type { CategoryColor } from '../shared/category-colors';
+import type { CategoryIcon } from '../shared/icons';
+
 /** All texts of the app. A translation has the same structure, so it does not compile if one is missing. */
 export const en = {
   dates: {
@@ -24,7 +27,11 @@ export const en = {
   errors: {
     signedOut: 'Please log in again.',
     noAnswer: 'The server does not answer properly. Please try again later.',
-    notLoaded: 'Your data could not be loaded.',
+  },
+
+  loading: {
+    title: 'Loading',
+    failed: 'Your data could not be loaded.',
   },
 
   amount: {
@@ -104,6 +111,7 @@ export const en = {
     selectCategory: 'Select a category',
     noCategories: 'There are no categories yet. You can create them in your profile.',
     date: 'Date',
+    invalidDate: 'Select a date from 2000 to 2099',
     description: 'Description',
     reallyRemove: 'Remove this transaction?',
   },
@@ -139,6 +147,7 @@ export const en = {
     amount: 'Planned expenses per month in €',
     used: (expenses: string, budget: string) => `${expenses} of ${budget}`,
     remove: 'Remove the budget',
+    reallyRemove: (category: string) => `Remove the budget for “${category}”?`,
   },
 
   profile: {
@@ -187,8 +196,62 @@ export const en = {
     name: 'Name',
     icon: 'Icon',
     color: 'Color',
-    more: 'More...',
+    reallyRemove: (name: string) => `Remove the category “${name}”?`,
   },
+
+  icons: {
+    cart: 'Shopping cart',
+    'fast-food': 'Fast food',
+    restaurant: 'Cutlery',
+    cash: 'Banknotes',
+    card: 'Bank card',
+    wallet: 'Wallet',
+    business: 'Building',
+    pricetag: 'Price tag',
+    basket: 'Basket',
+    cafe: 'Cup',
+    book: 'Book',
+    gift: 'Gift',
+    ribbon: 'Ribbon',
+    car: 'Car',
+    bus: 'Bus',
+    home: 'House',
+    bed: 'Bed',
+    desktop: 'Screen',
+    'phone-portrait': 'Phone',
+    medkit: 'First-aid kit',
+    construct: 'Tools',
+    school: 'Graduation cap',
+    briefcase: 'Briefcase',
+    shirt: 'T-shirt',
+    paw: 'Paw',
+    flower: 'Flower',
+    cut: 'Scissors',
+    'musical-notes': 'Musical notes',
+    ticket: 'Ticket',
+    planet: 'Planet',
+  } satisfies Record<CategoryIcon, string>,
+
+  colors: {
+    '#900C3F': 'Burgundy',
+    '#ff0000': 'Red',
+    '#F64747': 'Coral',
+    '#FF5733': 'Orange',
+    '#FFC300': 'Yellow',
+    '#F5D76E': 'Light yellow',
+    '#DAF7A6': 'Pale green',
+    '#87D37C': 'Light green',
+    '#26A65B': 'Green',
+    '#1ABC9C': 'Turquoise',
+    '#29ABE2': 'Light blue',
+    '#4183D7': 'Blue',
+    '#34495E': 'Dark blue',
+    '#663399': 'Dark purple',
+    '#9B59B6': 'Purple',
+    '#D2527F': 'Pink',
+    '#8B5E3C': 'Brown',
+    '#6C7A89': 'Gray',
+  } satisfies Record<CategoryColor, string>,
 };
 
 export type Texts = typeof en;
