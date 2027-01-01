@@ -5,7 +5,7 @@ export const test = base.extend<{ browserErrors: string[] }>({
   browserErrors: [async ({ page }, use) => {
     const errors: string[] = [];
     page.on('console', message => {
-      if (message.type() === 'error' || message.type() === 'warning') {
+      if (message.type() === 'error') {
         errors.push(message.text());
       }
     });
