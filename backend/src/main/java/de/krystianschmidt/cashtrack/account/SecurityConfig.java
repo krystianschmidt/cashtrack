@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationManagerFactories;
 import org.springframework.security.authorization.AuthorizationManagerFactory;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.HstsConfig;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
@@ -36,6 +37,8 @@ class SecurityConfig {
                         .authenticationEntryPoint(unauthorized)
                         .defaultDeniedHandlerForMissingAuthority(unauthorized, SignIn.TOTP_AUTHORITY))
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+                // The reverse proxy sends this header, because only it knows whether the whole domain uses HTTPS
+                .headers(headers -> headers.httpStrictTransportSecurity(HstsConfig::disable))
                 .requestCache(RequestCacheConfigurer::disable)
                 .logout(logout -> logout
                         .logoutUrl("/auth/logout")
