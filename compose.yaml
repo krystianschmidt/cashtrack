@@ -4,7 +4,7 @@ name: cashtrack
 
 services:
   frontend:
-    image: ghcr.io/krystianschmidt/cashtrack/frontend:b752af67e799
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:3becbb5f5eae
     container_name: cashtrack-frontend
     restart: unless-stopped
     labels:
