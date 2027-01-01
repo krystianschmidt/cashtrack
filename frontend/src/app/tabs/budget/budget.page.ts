@@ -22,8 +22,9 @@ import { map } from 'rxjs';
 
 import { Category } from '../../models/category';
 import { FinanceService } from '../../services/finance.service';
-import { AMOUNT_PATTERN, parseAmount } from '../../shared/amount';
+import { AMOUNT_PATTERN, formatAmount, parseAmount } from '../../shared/amount';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
+import { LANGUAGE, TEXTS } from '../../texts/texts';
 import { BudgetCardComponent } from './budget-card/budget-card.component';
 
 @Component({
@@ -55,11 +56,16 @@ export class BudgetPage {
   /** What the user selects in the dialog. */
   readonly category = signal<Category | undefined>(undefined);
   /** As the user enters it. Every category starts with its current budget. */
-  readonly budget = linkedSignal(() => this.category()?.budget?.toFixed(2) ?? '');
+  readonly budget = linkedSignal(() => {
+    const budget = this.category()?.budget;
+    return budget ? formatAmount(budget, this.language) : '';
+  });
 
   readonly modal = viewChild.required(IonModal);
   readonly amountPattern = AMOUNT_PATTERN;
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
+  private readonly language = inject(LANGUAGE);
 
   /** The categories with a budget and what is spent of it in the selected month. */
   readonly budgets$ = this.finance.report$.pipe(

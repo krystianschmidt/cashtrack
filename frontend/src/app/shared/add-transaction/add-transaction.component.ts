@@ -20,7 +20,8 @@ import {
 
 import { NewTransaction, Transaction } from '../../models/transaction';
 import { FinanceService, toIsoDate } from '../../services/finance.service';
-import { AMOUNT_PATTERN, parseAmount } from '../amount';
+import { LANGUAGE, TEXTS } from '../../texts/texts';
+import { AMOUNT_PATTERN, formatAmount, parseAmount } from '../amount';
 
 @Component({
   selector: 'app-add-transaction',
@@ -52,7 +53,7 @@ export class AddTransactionComponent {
   /** As the user enters it, without a sign. */
   readonly amount = linkedSignal(() => {
     const transaction = this.transaction();
-    return transaction ? Math.abs(transaction.amount).toFixed(2) : '';
+    return transaction ? formatAmount(Math.abs(transaction.amount), this.language) : '';
   });
   readonly categoryId = linkedSignal(() => this.transaction()?.category.id ?? '');
   readonly date = linkedSignal(() => this.transaction()?.date ?? toIsoDate(new Date()));
@@ -61,6 +62,8 @@ export class AddTransactionComponent {
 
   readonly amountPattern = AMOUNT_PATTERN;
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
+  private readonly language = inject(LANGUAGE);
   private readonly modals = inject(ModalController);
 
   cancel() {

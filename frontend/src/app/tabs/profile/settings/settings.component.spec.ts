@@ -1,22 +1,28 @@
-import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PlaceholderComponent } from '../placeholder/placeholder.component';
+import { chosenLanguage } from '../../../texts/texts';
 import { SettingsComponent } from './settings.component';
 
 describe('SettingsComponent', () => {
-  it('should open a placeholder for every setting', async () => {
-    const modal = { present: vi.fn() };
-    const modals = { create: vi.fn().mockResolvedValue(modal) };
-    TestBed.configureTestingModule({ providers: [{ provide: ModalController, useValue: modals }] });
-    const fixture = TestBed.createComponent(SettingsComponent);
+  let fixture: ComponentFixture<SettingsComponent>;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(SettingsComponent);
     await fixture.whenStable();
+  });
 
-    const [currency] = fixture.nativeElement.querySelectorAll('ion-item');
-    currency.click();
-    await vi.waitFor(() => expect(modal.present).toHaveBeenCalled());
+  afterEach(() => localStorage.clear());
 
-    expect(modals.create).toHaveBeenCalledExactlyOnceWith(
-      { component: PlaceholderComponent, componentProps: { title: 'Currency' } });
+  it('should start again in the selected language', () => {
+    const restart = vi.spyOn(fixture.componentInstance, 'restart').mockReturnValue();
+    const select: HTMLIonSelectElement = fixture.nativeElement.querySelector('ion-select');
+    expect(select.value).toBeNull();
+
+    for (const language of ['de', null]) {
+      select.dispatchEvent(new CustomEvent('ionChange', { detail: { value: language } }));
+      expect(chosenLanguage()).toBe(language);
+      expect(restart).toHaveBeenCalledOnce();
+      restart.mockClear();
+    }
   });
 });

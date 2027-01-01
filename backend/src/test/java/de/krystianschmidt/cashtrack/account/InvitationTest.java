@@ -104,30 +104,35 @@ class InvitationTest {
             "username, two words",
             "username, a-name-with-21-letters",
             "name, ''",
-            "password, elevenchars",
-            "password, passwordwith72bytesorlessisfinebutthisoneislongerthanthatanddoesnotworkatall"
+            "password, elevenchars"
     })
     void rejectsInvalidData(String field, String value) {
-        Map<String, String> registration = new HashMap<>(registration(invitations.create(false).code(), username));
-        registration.put(field, value);
-
-        browsers.open().post().uri("/auth/register").body(registration).exchange()
-                .expectStatus().isBadRequest()
+        registerWith(field, value).expectStatus().isBadRequest()
                 .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail).startsWith(field));
     }
 
     @Test
     void rejectsVeryLongUsernames() {
-        Map<String, String> registration = registration(invitations.create(false).code(), "a" + ".a".repeat(50_000));
-
-        browsers.open().post().uri("/auth/register").body(registration).exchange()
-                .expectStatus().isBadRequest()
+        registerWith("username", "a" + ".a".repeat(50_000)).expectStatus().isBadRequest()
                 .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail)
                         .startsWith("username").hasSizeLessThan(200));
     }
 
+    @Test
+    void rejectsPasswordsThatBcryptWouldCut() {
+        registerWith("password", "ü".repeat(37)).expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.detail")
+                .value(String.class, detail -> assertThat(detail).startsWith("The password is too long."));
+    }
+
     private static List<String> codesIn(CapturedOutput log) {
         return Pattern.compile("invitation code (\\S+)").matcher(log).results().map(match -> match.group(1)).toList();
+    }
+
+    private ResponseSpec registerWith(String field, String value) {
+        Map<String, String> registration = new HashMap<>(registration(invitations.create(false).code(), username));
+        registration.put(field, value);
+        return browsers.open().post().uri("/auth/register").body(registration).exchange();
     }
 
     private ResponseSpec register(String code, String username) {

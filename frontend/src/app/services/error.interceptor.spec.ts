@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ModalController, NavController, ToastController } from '@ionic/angular';
 
+import { en } from '../texts/en';
 import { errorInterceptor, errorMessage } from './error.interceptor';
 
 describe('errorInterceptor', () => {
@@ -66,7 +67,7 @@ describe('errorInterceptor', () => {
 
 describe('errorMessage', () => {
   it('should have a text for errors without an explanation', () => {
-    expect(errorMessage(new HttpErrorResponse({ status: 0 }))).toContain('does not answer');
-    expect(errorMessage(new HttpErrorResponse({ status: 401 }))).toBe('Please log in again.');
+    expect(errorMessage(new HttpErrorResponse({ status: 0 }), en)).toContain('does not answer');
+    expect(errorMessage(new HttpErrorResponse({ status: 401 }), en)).toBe('Please log in again.');
   });
 });

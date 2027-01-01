@@ -53,7 +53,7 @@ class AuthController {
         }
 
         /** The limit of bcrypt. */
-        @AssertTrue(message = "must not be longer than 72 bytes")
+        @AssertTrue(message = "{password.too-long}")
         boolean isPasswordLength() {
             return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
         }
@@ -107,7 +107,7 @@ class AuthController {
         Optional<Verified> result = newKey == null
                 ? accounts.checkCode(current.id(), body.code())
                 : accounts.replaceSecondFactor(current.id(), newKey, body.code());
-        Verified verified = result.orElseThrow(() -> new BadCredentialsException("This code is wrong."));
+        Verified verified = result.orElseThrow(() -> new BadCredentialsException("code.wrong"));
         if (newKey != null) {
             signIn.endOtherSessions(verified.user(), request);
         }

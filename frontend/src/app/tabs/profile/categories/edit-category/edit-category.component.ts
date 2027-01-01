@@ -22,6 +22,7 @@ import {
 import { Category } from '../../../../models/category';
 import { FinanceService } from '../../../../services/finance.service';
 import { CATEGORY_ICONS } from '../../../../shared/icons';
+import { TEXTS } from '../../../../texts/texts';
 import { ColorPickerComponent } from './color-picker/color-picker.component';
 import { IconPickerComponent } from './icon-picker/icon-picker.component';
 
@@ -50,6 +51,7 @@ import { IconPickerComponent } from './icon-picker/icon-picker.component';
 export class EditCategoryComponent {
   /** The category to change. Without it, the dialog creates a new one. */
   readonly category = input<Category>();
+  readonly texts = inject(TEXTS);
 
   readonly availableIcons = CATEGORY_ICONS.slice(0, 9);
   readonly availableColors = [

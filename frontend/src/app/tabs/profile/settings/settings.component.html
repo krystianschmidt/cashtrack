@@ -1,20 +1,23 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button color="medium" aria-label="Back" (click)="close()">
+      <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="close()">
         <ion-icon slot="icon-only" name="chevron-back-outline" />
       </ion-button>
     </ion-buttons>
-    <ion-title class="ion-text-center">Settings</ion-title>
+    <ion-title class="ion-text-center">{{ texts.profile.settings }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   <ion-list class="border-round">
-    @for (page of pages; track page) {
-      <ion-item button [detail]="true" (click)="open(page)">
-        <ion-label>{{ page }}</ion-label>
-      </ion-item>
-    }
+    <ion-item>
+      <ion-select [label]="texts.settings.language" interface="popover" [value]="language"
+                  (ionChange)="changeLanguage($event.detail.value)">
+        <ion-select-option [value]="null">{{ texts.settings.browserLanguage }}</ion-select-option>
+        <ion-select-option value="de">Deutsch</ion-select-option>
+        <ion-select-option value="en">English</ion-select-option>
+      </ion-select>
+    </ion-item>
   </ion-list>
 </ion-content>

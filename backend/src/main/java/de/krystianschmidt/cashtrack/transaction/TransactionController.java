@@ -49,7 +49,7 @@ class TransactionController {
             @NotNull @Digits(integer = 10, fraction = 2) BigDecimal amount,
             @NotNull @Size(max = 200) String description) {
 
-        @AssertTrue(message = "must not be zero")
+        @AssertTrue(message = "{amount.zero}")
         boolean isAmountSet() {
             return amount == null || amount.signum() != 0;
         }
@@ -102,14 +102,13 @@ class TransactionController {
 
     private TransactionResponse save(UUID id, CurrentUser user, TransactionRequest body) {
         Category category = categories.findByIdAndUserId(body.categoryId(), user.id())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "This category does not exist."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "category.missing"));
         Transaction transaction = transactions.save(new Transaction(
                 id, user.id(), category.id(), body.date(), body.amount(), body.description().strip()));
         return TransactionResponse.of(transaction, category);
     }
 
     private static ResponseStatusException notFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This transaction does not exist any more.");
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "transaction.missing");
     }
 }

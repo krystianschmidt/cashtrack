@@ -1,14 +1,14 @@
 <ion-content class="ion-padding">
   <form #form="ngForm" (ngSubmit)="login()" class="page">
-    <h1>Welcome!</h1>
-    <p>No account yet? <a routerLink="/auth/register">Register</a> with an invitation.</p>
+    <h1>{{ texts.signIn.welcome }}</h1>
+    <p>{{ texts.signIn.noAccount }} <a routerLink="/auth/register">{{ texts.signIn.registerWithInvitation }}</a></p>
 
     <ion-item>
-      <ion-input label="Username" labelPlacement="floating" name="username" [(ngModel)]="username"
+      <ion-input [label]="texts.signIn.username" labelPlacement="floating" name="username" [(ngModel)]="username"
                  autocomplete="username" autocapitalize="off" maxlength="20" required />
     </ion-item>
     <ion-item>
-      <ion-input label="Password" labelPlacement="floating" name="password" [(ngModel)]="password" type="password"
+      <ion-input [label]="texts.signIn.password" labelPlacement="floating" name="password" [(ngModel)]="password" type="password"
                  autocomplete="current-password" required>
         <ion-input-password-toggle slot="end" />
       </ion-input>
@@ -17,6 +17,8 @@
     @if (error()) {
       <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
     }
-    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">Log in</ion-button>
+    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">
+      {{ texts.signIn.logIn }}
+    </ion-button>
   </form>
 </ion-content>

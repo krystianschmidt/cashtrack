@@ -19,6 +19,7 @@ import {
 
 import { Category } from '../../../models/category';
 import { FinanceService } from '../../../services/finance.service';
+import { TEXTS } from '../../../texts/texts';
 import { EditCategoryComponent } from './edit-category/edit-category.component';
 
 @Component({
@@ -43,6 +44,7 @@ import { EditCategoryComponent } from './edit-category/edit-category.component';
 })
 export class CategoriesComponent {
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
   private readonly modals = inject(ModalController);
 
   /** Without a category, the dialog creates a new one. */

@@ -4,6 +4,7 @@ import { IonButton, IonCard, IonIcon, IonItem, IonLabel, IonProgressBar } from '
 
 import { CategoryReport } from '../../../models/report';
 import { FinanceService } from '../../../services/finance.service';
+import { TEXTS } from '../../../texts/texts';
 
 @Component({
   selector: 'app-budget-card',
@@ -12,6 +13,7 @@ import { FinanceService } from '../../../services/finance.service';
 })
 export class BudgetCardComponent {
   readonly budget = input.required<CategoryReport>();
+  readonly texts = inject(TEXTS);
 
   private readonly finance = inject(FinanceService);
 

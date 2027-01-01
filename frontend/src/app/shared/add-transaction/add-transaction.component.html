@@ -3,37 +3,42 @@
     <ion-buttons slot="start">
       <ion-button color="medium" (click)="cancel()">
         <ion-icon slot="start" name="chevron-back-outline" />
-        Cancel
+        {{ texts.actions.cancel }}
       </ion-button>
     </ion-buttons>
-    <ion-title class="ion-text-center">{{ isExpense() ? 'Expense' : 'Income' }}</ion-title>
+    <ion-title class="ion-text-center">
+      {{ isExpense() ? texts.transaction.expense : texts.transaction.income }}
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [class]="isExpense() ? 'expense' : 'income'" class="ion-padding">
   <form #form="ngForm" id="transaction-form" (ngSubmit)="confirm()">
-    <ion-input label="How much?" labelPlacement="stacked" name="amount" [(ngModel)]="amount" inputmode="decimal"
-               [pattern]="amountPattern" placeholder="0.00" errorText="Enter an amount such as 12.50" required />
+    <ion-input [label]="texts.transaction.amount" labelPlacement="stacked" name="amount" [(ngModel)]="amount"
+               inputmode="decimal" [pattern]="amountPattern" [placeholder]="texts.amount.placeholder"
+               [errorText]="texts.amount.invalid" required />
 
     @if (finance.categories$ | async; as categories) {
       <ion-list class="transaction-list">
         <ion-item>
-          <ion-select label="Category" labelPlacement="stacked" name="category" [(ngModel)]="categoryId"
-                      placeholder="Select a category" required>
+          <ion-select [label]="texts.transaction.category" labelPlacement="stacked" name="category" [(ngModel)]="categoryId"
+                      [placeholder]="texts.transaction.selectCategory"
+                      [okText]="texts.actions.ok" [cancelText]="texts.actions.cancel" required>
             @for (category of categories; track category.id) {
               <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
             }
           </ion-select>
         </ion-item>
         @if (categories.length === 0) {
-          <p class="ion-padding-horizontal">There are no categories yet. You can create them in your profile.</p>
+          <p class="ion-padding-horizontal">{{ texts.transaction.noCategories }}</p>
         }
         <ion-item>
-          <ion-input label="Date" labelPlacement="stacked" name="date" [(ngModel)]="date" type="date" required />
+          <ion-input [label]="texts.transaction.date" labelPlacement="stacked" name="date" [(ngModel)]="date" type="date"
+                     required />
         </ion-item>
         <ion-item>
-          <ion-input label="Description" labelPlacement="stacked" name="description" [(ngModel)]="description"
-                     maxlength="200" />
+          <ion-input [label]="texts.transaction.description" labelPlacement="stacked" name="description"
+                     [(ngModel)]="description" maxlength="200" />
         </ion-item>
       </ion-list>
     }
@@ -44,7 +49,7 @@
   <ion-toolbar class="ion-padding-horizontal">
     <ion-button type="submit" form="transaction-form" expand="block"
                 [disabled]="form.invalid || !categoryId() || busy()">
-      Confirm
+      {{ texts.actions.save }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

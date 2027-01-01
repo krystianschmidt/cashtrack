@@ -5,6 +5,7 @@ import { IonCol, IonContent, IonGrid, IonHeader, IonIcon, IonRow, IonTitle, IonT
 import { FinanceService } from '../../services/finance.service';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
 import { TransactionListComponent } from '../../shared/transaction-list/transaction-list.component';
+import { TEXTS } from '../../texts/texts';
 
 @Component({
   selector: 'app-home',
@@ -27,4 +28,5 @@ import { TransactionListComponent } from '../../shared/transaction-list/transact
 })
 export class HomePage {
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
 }

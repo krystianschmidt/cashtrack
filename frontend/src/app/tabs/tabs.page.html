@@ -2,12 +2,12 @@
   <ion-tab-bar slot="bottom">
     <ion-tab-button tab="home">
       <ion-icon aria-hidden="true" name="home" />
-      <ion-label>Home</ion-label>
+      <ion-label>{{ texts.tabs.home }}</ion-label>
     </ion-tab-button>
 
     <ion-tab-button tab="transactions">
       <ion-icon aria-hidden="true" name="swap-vertical-outline" />
-      <ion-label>Transactions</ion-label>
+      <ion-label>{{ texts.tabs.transactions }}</ion-label>
     </ion-tab-button>
 
     <!-- Leaves space for the button below -->
@@ -15,25 +15,25 @@
 
     <ion-tab-button tab="budget">
       <ion-icon aria-hidden="true" name="options-outline" />
-      <ion-label>Budget</ion-label>
+      <ion-label>{{ texts.tabs.budget }}</ion-label>
     </ion-tab-button>
 
     <ion-tab-button tab="profile">
       <ion-icon aria-hidden="true" name="person-outline" />
-      <ion-label>Profile</ion-label>
+      <ion-label>{{ texts.tabs.profile }}</ion-label>
     </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>
 
 <ion-fab slot="fixed" vertical="bottom" horizontal="center">
-  <ion-fab-button aria-label="Add a transaction">
+  <ion-fab-button [attr.aria-label]="texts.transaction.add">
     <ion-icon name="add" />
   </ion-fab-button>
   <ion-fab-list side="top">
-    <ion-fab-button color="danger" aria-label="Add an expense" (click)="addTransaction(true)">
+    <ion-fab-button color="danger" [attr.aria-label]="texts.transaction.addExpense" (click)="addTransaction(true)">
       <ion-icon name="trending-down-outline" />
     </ion-fab-button>
-    <ion-fab-button color="success" aria-label="Add an income" (click)="addTransaction(false)">
+    <ion-fab-button color="success" [attr.aria-label]="texts.transaction.addIncome" (click)="addTransaction(false)">
       <ion-icon name="trending-up-outline" />
     </ion-fab-button>
   </ion-fab-list>

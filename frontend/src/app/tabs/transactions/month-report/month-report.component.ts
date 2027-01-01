@@ -5,6 +5,7 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -15,6 +16,7 @@ import {
 
 import { CategoryReport, Report } from '../../../models/report';
 import { FinanceService } from '../../../services/finance.service';
+import { TEXTS } from '../../../texts/texts';
 
 /** A button that opens the report for the selected month. */
 @Component({
@@ -28,6 +30,7 @@ import { FinanceService } from '../../../services/finance.service';
     IonButtons,
     IonContent,
     IonHeader,
+    IonIcon,
     IonItem,
     IonLabel,
     IonList,
@@ -39,6 +42,7 @@ import { FinanceService } from '../../../services/finance.service';
 export class MonthReportComponent {
   readonly modal = viewChild.required(IonModal);
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
 
   /** The category with the highest income or expenses, if there are any. */
   biggest(kind: 'income' | 'expenses', report: Report): CategoryReport | undefined {

@@ -64,7 +64,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('tab', { name: 'Transactions' }).click();
     await page.getByRole('button', { name: 'See your financial report' }).click();
     await expect(page.getByText('Food is over budget')).toBeVisible();
-    await closeWith(page, 'Close');
+    await closeWith(page, 'Back');
   });
 
   await test.step('remove a transaction', async () => {
@@ -80,7 +80,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
 
   await test.step('sign out and in again', async () => {
     await page.getByRole('tab', { name: 'Profile' }).click();
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await page.getByRole('button', { name: 'Log out' }).click();
     await closeWith(page, 'Yes');
 
     await page.getByLabel('Username').fill(username);
@@ -90,6 +90,16 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(home.getByText('Cashback')).toBeVisible();
   });
+
+  await test.step('change the language', async () => {
+    await page.getByRole('tab', { name: 'Profile' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.locator('app-settings ion-select').click();
+    await page.getByRole('radio', { name: 'Deutsch' }).click();
+
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await expect(home.getByText('100,00 €').first()).toBeVisible();
+  });
 });
 
 async function add(page: Page, type: 'expense' | 'income', amount: string, description: string) {
@@ -98,7 +108,7 @@ async function add(page: Page, type: 'expense' | 'income', amount: string, descr
   await page.getByLabel('How much?').fill(amount);
   await choose(page, 'Food');
   await page.getByLabel('Description').fill(description);
-  await closeWith(page, 'Confirm');
+  await closeWith(page, 'Save');
 }
 
 async function choose(page: Page, category: string) {
@@ -109,7 +119,7 @@ async function choose(page: Page, category: string) {
 
 /** Waits until the dialog of the button is gone. Whoever goes on while it is still moving is faster than any person. */
 async function closeWith(page: Page, label: string) {
-  const button = page.getByRole('button', { name: label });
+  const button = page.getByRole('button', { name: label, exact: true });
   await button.click();
   await expect(button).toBeHidden();
 }

@@ -1,10 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { IonItemDivider, IonItemGroup, IonLabel, IonList, IonText } from '@ionic/angular';
 
 import { Filter, NO_FILTER } from '../../models/filter';
 import { Transaction } from '../../models/transaction';
 import { toIsoDate } from '../../services/finance.service';
+import { TEXTS } from '../../texts/texts';
 import { TransactionCardComponent } from './transaction-card/transaction-card.component';
 
 interface TransactionGroup {
@@ -22,6 +23,7 @@ export class TransactionListComponent {
   /** The newest first, as they come from the API. Null as long as they are unknown. */
   readonly transactions = input<Transaction[] | null>(null);
   readonly filter = input(NO_FILTER);
+  readonly texts = inject(TEXTS);
 
   readonly groups = computed(() => {
     const groups: TransactionGroup[] = [];

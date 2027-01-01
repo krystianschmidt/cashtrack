@@ -1,27 +1,26 @@
 <ion-content class="ion-padding">
   <form #form="ngForm" (ngSubmit)="register()" class="page">
-    <h1>Welcome!</h1>
-    <p>Already have an account? <a routerLink="/auth/login">Log in</a></p>
+    <h1>{{ texts.signIn.welcome }}</h1>
+    <p>{{ texts.signIn.hasAccount }} <a routerLink="/auth/login">{{ texts.signIn.logIn }}</a></p>
 
     <ion-item>
-      <ion-input label="Invitation code" labelPlacement="floating" name="invitation" [(ngModel)]="invitation"
-                 autocomplete="off" autocapitalize="characters" required />
+      <ion-input [label]="texts.signIn.invitationCode" labelPlacement="floating" name="invitation"
+                 [(ngModel)]="invitation" autocomplete="off" autocapitalize="characters" required />
     </ion-item>
     <ion-item>
-      <ion-input label="Name" labelPlacement="floating" name="name" [(ngModel)]="name" autocomplete="name"
-                 maxlength="50" required />
+      <ion-input [label]="texts.signIn.name" labelPlacement="floating" name="name" [(ngModel)]="name"
+                 autocomplete="name" maxlength="50" required />
     </ion-item>
     <ion-item>
-      <ion-input label="Username" labelPlacement="floating" name="username" [(ngModel)]="username"
-                 helperText="Letters and digits, with . _ - in between" errorText="Letters and digits, with . _ - in between"
+      <ion-input [label]="texts.signIn.username" labelPlacement="floating" name="username" [(ngModel)]="username"
+                 [helperText]="texts.signIn.usernameHint" [errorText]="texts.signIn.usernameHint"
                  autocomplete="username" autocapitalize="off" maxlength="20" pattern="[A-Za-z0-9]+([._\-][A-Za-z0-9]+)*"
                  required />
     </ion-item>
     <ion-item>
-      <ion-input label="Password" labelPlacement="floating" name="password" [(ngModel)]="password" type="password"
-                 helperText="At least 12 characters, for example a few random words"
-                 errorText="At least 12 characters, for example a few random words" autocomplete="new-password"
-                 minlength="12" required>
+      <ion-input [label]="texts.signIn.password" labelPlacement="floating" name="password" [(ngModel)]="password"
+                 type="password" [helperText]="texts.signIn.passwordHint" [errorText]="texts.signIn.passwordHint"
+                 autocomplete="new-password" minlength="12" required>
         <ion-input-password-toggle slot="end" />
       </ion-input>
     </ion-item>
@@ -29,6 +28,8 @@
     @if (error()) {
       <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
     }
-    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">Register</ion-button>
+    <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">
+      {{ texts.signIn.register }}
+    </ion-button>
   </form>
 </ion-content>

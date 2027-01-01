@@ -11,8 +11,7 @@ class TooManyAttemptsException extends ResponseStatusException {
 
     TooManyAttemptsException(Duration wait) {
         long seconds = wait.toSeconds() + 1;
-        super(HttpStatus.TOO_MANY_REQUESTS,
-                "Too many attempts. Try again in %d min.".formatted(Math.ceilDiv(seconds, 60)));
+        super(HttpStatus.TOO_MANY_REQUESTS, "attempts.too-many", null, null, new Object[] {Math.ceilDiv(seconds, 60)});
         this.seconds = seconds;
     }
 

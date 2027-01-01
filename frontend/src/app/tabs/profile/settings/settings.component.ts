@@ -6,32 +6,49 @@ import {
   IonHeader,
   IonIcon,
   IonItem,
-  IonLabel,
   IonList,
+  IonSelect,
+  IonSelectOption,
   IonTitle,
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
 
-import { PlaceholderComponent } from '../placeholder/placeholder.component';
+import { chooseLanguage, chosenLanguage, Language, TEXTS } from '../../../texts/texts';
 
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
-  imports: [IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonTitle, IonToolbar],
+  imports: [
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonList,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
 })
 export class SettingsComponent {
-  /** None of them has a function yet. */
-  readonly pages = ['Currency', 'Language', 'Theme', 'Security', 'Notification', 'About', 'Help'];
-
+  readonly language = chosenLanguage();
+  readonly texts = inject(TEXTS);
   private readonly modals = inject(ModalController);
 
-  async open(title: string) {
-    const modal = await this.modals.create({ component: PlaceholderComponent, componentProps: { title } });
-    await modal.present();
+  changeLanguage(language: Language | null) {
+    chooseLanguage(language);
+    this.restart();
   }
 
   close() {
     return this.modals.dismiss();
+  }
+
+  /** The app reads the language when it starts. */
+  restart() {
+    location.reload();
   }
 }

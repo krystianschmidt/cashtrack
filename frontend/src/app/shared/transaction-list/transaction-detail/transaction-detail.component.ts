@@ -19,6 +19,7 @@ import {
 
 import { Transaction } from '../../../models/transaction';
 import { FinanceService } from '../../../services/finance.service';
+import { TEXTS } from '../../../texts/texts';
 import { AddTransactionComponent } from '../../add-transaction/add-transaction.component';
 
 @Component({
@@ -45,6 +46,7 @@ import { AddTransactionComponent } from '../../add-transaction/add-transaction.c
 export class TransactionDetailComponent {
   readonly transaction = input.required<Transaction>();
   readonly isExpense = computed(() => this.transaction().amount < 0);
+  readonly texts = inject(TEXTS);
 
   private readonly finance = inject(FinanceService);
   private readonly modals = inject(ModalController);
@@ -67,8 +69,11 @@ export class TransactionDetailComponent {
 
   async delete() {
     const question = await this.alerts.create({
-      header: 'Remove this transaction?',
-      buttons: [{ text: 'No', role: 'cancel' }, { text: 'Yes', role: 'destructive' }],
+      header: this.texts.transaction.reallyRemove,
+      buttons: [
+        { text: this.texts.actions.no, role: 'cancel' },
+        { text: this.texts.actions.yes, role: 'destructive' },
+      ],
     });
     await question.present();
     if ((await question.onDidDismiss()).role === 'destructive') {

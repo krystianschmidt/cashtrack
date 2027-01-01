@@ -3,7 +3,13 @@
     @for (group of groups(); track $index) {
       <ion-item-divider>
         <ion-label>
-          {{ isToday(group.date) ? 'Today' : isYesterday(group.date) ? 'Yesterday' : (group.date | date: 'EEEE, d MMMM') }}
+          @if (isToday(group.date)) {
+            {{ texts.transactions.today }}
+          } @else if (isYesterday(group.date)) {
+            {{ texts.transactions.yesterday }}
+          } @else {
+            {{ group.date | date: texts.dates.weekday }}
+          }
         </ion-label>
       </ion-item-divider>
       <ion-item-group>
@@ -16,7 +22,7 @@
 } @else if (transactions()) {
   <p class="ion-padding">
     <ion-text color="medium">
-      {{ transactions()!.length === 0 ? 'No transactions in this month.' : 'No transaction matches the filter.' }}
+      {{ transactions()!.length === 0 ? texts.transactions.none : texts.transactions.noMatch }}
     </ion-text>
   </p>
 }

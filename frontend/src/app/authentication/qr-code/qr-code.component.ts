@@ -1,12 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { encode } from 'uqr';
+
+import { TEXTS } from '../../texts/texts';
 
 /** Always black on white, because many scanners cannot read inverted colors. */
 @Component({
   selector: 'app-qr-code',
   template: `
     <svg [attr.viewBox]="'0 0 ' + image().size + ' ' + image().size" shape-rendering="crispEdges" role="img"
-         aria-label="QR code">
+         [attr.aria-label]="texts.secondStep.qrCode">
       <rect width="100%" height="100%" fill="#fff" />
       <path [attr.d]="image().path" fill="#000" />
     </svg>
@@ -15,6 +17,7 @@ import { encode } from 'uqr';
 })
 export class QrCodeComponent {
   readonly text = input.required<string>();
+  readonly texts = inject(TEXTS);
 
   readonly image = computed(() => {
     const { data, size } = encode(this.text(), { border: 4 });

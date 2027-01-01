@@ -3,6 +3,7 @@ import { AlertController, ModalController } from '@ionic/angular';
 
 import { EXPENSE } from '../../../../testing/samples';
 import { FinanceService } from '../../../services/finance.service';
+import { LANGUAGE } from '../../../texts/texts';
 import { TransactionDetailComponent } from './transaction-detail.component';
 
 describe('TransactionDetailComponent', () => {
@@ -35,10 +36,23 @@ describe('TransactionDetailComponent', () => {
   it('should show the transaction', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('-€42.50');
-    expect(text).toContain('Thursday, 15 January 2026');
+    expect(text).toContain('Thursday, January 15, 2026');
     expect(text).toContain('Expense');
     expect(text).toContain('Groceries');
     expect(text).toContain('Weekly shopping');
+  });
+
+  it('should show texts, dates and amounts in the same language', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: LANGUAGE, useValue: 'de' }] });
+    fixture = TestBed.createComponent(TransactionDetailComponent);
+    fixture.componentRef.setInput('transaction', EXPENSE);
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('-42,50\u00a0€');
+    expect(text).toContain('Donnerstag, 15. Januar 2026');
+    expect(text).toContain('Ausgabe');
   });
 
   it('should remove the transaction after a confirmation', async () => {

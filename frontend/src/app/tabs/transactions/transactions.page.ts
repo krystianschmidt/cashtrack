@@ -16,6 +16,7 @@ import { NO_FILTER } from '../../models/filter';
 import { FinanceService } from '../../services/finance.service';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
 import { TransactionListComponent } from '../../shared/transaction-list/transaction-list.component';
+import { TEXTS } from '../../texts/texts';
 import { MonthReportComponent } from './month-report/month-report.component';
 import { TransactionFilterComponent } from './transaction-filter/transaction-filter.component';
 
@@ -45,4 +46,5 @@ export class TransactionsPage {
   readonly isFiltered = computed(() => this.filter().filterBy !== 'all' || this.filter().category !== null);
 
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
 }

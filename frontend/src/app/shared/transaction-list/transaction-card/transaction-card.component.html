@@ -5,6 +5,6 @@
     <p>{{ transaction().description }}</p>
   </ion-label>
   <span slot="end" [class]="transaction().amount > 0 ? 'income' : 'expense'">
-    {{ transaction().amount | currency: 'EUR' }}
+    {{ transaction().amount | currency }}
   </span>
 </ion-item>

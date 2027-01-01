@@ -77,11 +77,11 @@ class CategoryController {
                 throw notFound();
             }
         } catch (DataIntegrityViolationException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This category still has transactions.", e);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "category.in-use", e);
         }
     }
 
     private static ResponseStatusException notFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This category does not exist any more.");
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "category.missing");
     }
 }

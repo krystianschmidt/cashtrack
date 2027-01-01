@@ -33,7 +33,7 @@ describe('TransactionListComponent', () => {
       { date: '2026-01-15', transactions: [second, EXPENSE] },
       { date: '2026-01-02', transactions: [INCOME] },
     ]);
-    expect(fixture.nativeElement.textContent).toContain('Friday, 2 January');
+    expect(fixture.nativeElement.textContent).toContain('Friday, January 2');
   });
 
   it('should call today and yesterday by their names', async () => {
@@ -41,7 +41,7 @@ describe('TransactionListComponent', () => {
     yesterday.setDate(yesterday.getDate() - 1);
     await show([{ ...EXPENSE, date: toIsoDate(new Date()) }, { ...INCOME, date: toIsoDate(yesterday) }]);
 
-    const headings = [...fixture.nativeElement.querySelectorAll('ion-item-divider ion-label')];
+    const headings = [...fixture.nativeElement.querySelectorAll('ion-item-divider')];
     expect(headings.map(heading => heading.textContent.trim())).toEqual(['Today', 'Yesterday']);
   });
 

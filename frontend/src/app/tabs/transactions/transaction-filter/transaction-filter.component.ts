@@ -15,6 +15,7 @@ import {
 
 import { Filter, NO_FILTER } from '../../../models/filter';
 import { FinanceService } from '../../../services/finance.service';
+import { TEXTS } from '../../../texts/texts';
 
 @Component({
   selector: 'app-transaction-filter',
@@ -40,6 +41,7 @@ export class TransactionFilterComponent {
 
   readonly modal = viewChild.required(IonModal);
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
 
   open() {
     this.draft.set(this.filter());

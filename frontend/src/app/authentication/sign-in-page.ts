@@ -4,12 +4,14 @@ import { NavController } from '@ionic/angular';
 import { Session } from '../models/session';
 import { AuthenticationService } from '../services/authentication.service';
 import { errorMessage } from '../services/error.interceptor';
+import { TEXTS } from '../texts/texts';
 
 /** What the pages of the sign-in have in common. */
 @Directive()
 export abstract class SignInPage {
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly texts = inject(TEXTS);
 
   protected readonly authentication = inject(AuthenticationService);
   private readonly navigation = inject(NavController);
@@ -22,7 +24,7 @@ export abstract class SignInPage {
       await request;
       return true;
     } catch (error) {
-      this.error.set(errorMessage(error));
+      this.error.set(errorMessage(error, this.texts));
       return false;
     } finally {
       this.busy.set(false);

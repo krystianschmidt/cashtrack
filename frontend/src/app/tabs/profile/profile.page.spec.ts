@@ -52,7 +52,7 @@ describe('ProfilePage', () => {
     await invitation;
 
     expect(alerts.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      message: expect.stringContaining('8 January'),
+      message: expect.stringContaining('January 8'),
       inputs: [expect.objectContaining({ value: `${location.origin}/auth/register#ABCD-EFGH-IJKL-MNOP` })],
     }));
   });

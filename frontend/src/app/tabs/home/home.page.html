@@ -17,7 +17,7 @@
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Home</ion-title>
+      <ion-title size="large">{{ texts.tabs.home }}</ion-title>
     </ion-toolbar>
   </ion-header>
 
@@ -25,8 +25,8 @@
     @if (finance.report$ | async; as report) {
       <ion-row>
         <ion-col class="ion-text-center">
-          <h2><strong>{{ report.balance | currency: 'EUR' }}</strong></h2>
-          <p>Balance</p>
+          <h2><strong>{{ report.balance | currency }}</strong></h2>
+          <p>{{ texts.transactions.balance }}</p>
         </ion-col>
       </ion-row>
       <ion-row class="ion-justify-content-center">
@@ -36,8 +36,8 @@
               <ion-icon name="trending-up-outline" />
             </ion-col>
             <ion-col size="auto">
-              <ion-row>Income</ion-row>
-              <ion-row><strong>{{ report.income | currency: 'EUR' }}</strong></ion-row>
+              <ion-row>{{ texts.transactions.income }}</ion-row>
+              <ion-row><strong>{{ report.income | currency }}</strong></ion-row>
             </ion-col>
           </ion-row>
         </ion-col>
@@ -47,8 +47,8 @@
               <ion-icon name="trending-down-outline" />
             </ion-col>
             <ion-col size="auto">
-              <ion-row>Expenses</ion-row>
-              <ion-row><strong>{{ report.expenses | currency: 'EUR' }}</strong></ion-row>
+              <ion-row>{{ texts.transactions.expenses }}</ion-row>
+              <ion-row><strong>{{ report.expenses | currency }}</strong></ion-row>
             </ion-col>
           </ion-row>
         </ion-col>
@@ -56,7 +56,7 @@
     }
 
     <ion-row>
-      <h5>Transactions</h5>
+      <h5>{{ texts.tabs.transactions }}</h5>
     </ion-row>
     <ion-row>
       <app-transaction-list class="w-100" [transactions]="finance.transactions$ | async" />

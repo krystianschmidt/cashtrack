@@ -84,14 +84,14 @@ class TransactionTest {
                 .exchange().expectStatus().isNotFound();
         other.post().uri("/transactions").body(request("2026-12-31", "-1", "")).exchange()
                 .expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.detail").isEqualTo("This category does not exist.");
+                .expectBody().jsonPath("$.detail").isEqualTo("This category does not exist any more.");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "0.00", "1.234", "12345678901"})
     void rejectsInvalidAmounts(String amount) {
         create("2026-12-31", amount, "").expectStatus().isBadRequest()
-                .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail).startsWith("amount"));
+                .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail).contains("amount"));
     }
 
     @ParameterizedTest

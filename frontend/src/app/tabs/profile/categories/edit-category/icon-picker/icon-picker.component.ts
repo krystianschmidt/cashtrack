@@ -2,6 +2,7 @@ import { Component, inject, input, model } from '@angular/core';
 import { IonButton, IonCol, IonGrid, IonIcon, IonRow, PopoverController } from '@ionic/angular';
 
 import { CATEGORY_ICONS } from '../../../../../shared/icons';
+import { TEXTS } from '../../../../../texts/texts';
 
 /** Offers the icons that the form for categories does not show. */
 @Component({
@@ -13,6 +14,7 @@ import { CATEGORY_ICONS } from '../../../../../shared/icons';
 export class IconPickerComponent {
   readonly icon = model('');
   readonly color = input('');
+  readonly texts = inject(TEXTS);
 
   readonly availableIcons = CATEGORY_ICONS.slice(9);
 

@@ -4,6 +4,7 @@ import { IonButton, IonIcon, IonSelect, IonSelectOption } from '@ionic/angular';
 import { map } from 'rxjs';
 
 import { addMonths, FinanceService, toIsoDate } from '../../services/finance.service';
+import { TEXTS } from '../../texts/texts';
 
 /** Sets the month for all pages. */
 @Component({
@@ -14,6 +15,7 @@ import { addMonths, FinanceService, toIsoDate } from '../../services/finance.ser
 })
 export class SelectMonthComponent {
   readonly finance = inject(FinanceService);
+  readonly texts = inject(TEXTS);
 
   /** The last two years and the selected month, such as 2026-12, the newest first. */
   readonly months$ = this.finance.month$.pipe(map(selected => {

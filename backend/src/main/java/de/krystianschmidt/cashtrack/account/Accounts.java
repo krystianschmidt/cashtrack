@@ -33,7 +33,7 @@ class Accounts {
     @Transactional
     User register(String invitationCode, String username, String name, String password) {
         boolean admin = invitations.redeem(invitationCode)
-                .orElseThrow(() -> new BadCredentialsException("This invitation is wrong or has expired."));
+                .orElseThrow(() -> new BadCredentialsException("invitation.invalid"));
         return users.save(new User(
                 null, username, name, passwordEncoder.encode(password), admin, SecondFactor.create()));
     }
@@ -43,7 +43,7 @@ class Accounts {
         // Also takes its time if the user does not exist, so that nobody can find out who does
         boolean correct = passwordEncoder.matches(password, user.map(User::password).orElse(passwordOfNobody));
         return user.filter(found -> correct)
-                .orElseThrow(() -> new BadCredentialsException("Wrong username or password."));
+                .orElseThrow(() -> new BadCredentialsException("login.failed"));
     }
 
     /** Empty if the code is wrong. An exception would undo the counting of the failure. */
@@ -61,7 +61,7 @@ class Accounts {
     User checkRecoveryCode(UUID userId, String recoveryCode) {
         return users.findById(userId)
                 .filter(user -> user.secondFactor().isRecoveryCode(recoveryCode))
-                .orElseThrow(() -> new BadCredentialsException("This recovery code is wrong."));
+                .orElseThrow(() -> new BadCredentialsException("recovery-code.wrong"));
     }
 
     /**

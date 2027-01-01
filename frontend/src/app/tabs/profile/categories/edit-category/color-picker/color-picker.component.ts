@@ -1,6 +1,8 @@
 import { Component, inject, model } from '@angular/core';
 import { IonButton, IonCol, IonGrid, IonRow, PopoverController } from '@ionic/angular';
 
+import { TEXTS } from '../../../../../texts/texts';
+
 /** Offers the colors that the form for categories does not show. */
 @Component({
   selector: 'app-color-picker',
@@ -10,6 +12,7 @@ import { IonButton, IonCol, IonGrid, IonRow, PopoverController } from '@ionic/an
 })
 export class ColorPickerComponent {
   readonly color = model('');
+  readonly texts = inject(TEXTS);
 
   readonly availableColors = [
     '#ff0000',

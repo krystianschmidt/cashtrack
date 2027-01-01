@@ -3,9 +3,9 @@
     <ion-icon slot="start" [name]="budget().category.icon" [style.color]="budget().category.color" />
     <ion-label>
       <h2>{{ budget().category.name }}</h2>
-      <p>{{ budget().expenses | currency: 'EUR' }} of {{ budget().category.budget | currency: 'EUR' }}</p>
+      <p>{{ texts.budget.used((budget().expenses | currency)!, (budget().category.budget | currency)!) }}</p>
     </ion-label>
-    <ion-button slot="end" size="default" fill="clear" color="danger" aria-label="Remove the budget"
+    <ion-button slot="end" size="default" fill="clear" color="danger" [attr.aria-label]="texts.budget.remove"
                 (click)="delete()">
       <ion-icon slot="icon-only" name="trash-outline" />
     </ion-button>

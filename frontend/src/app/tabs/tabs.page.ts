@@ -13,6 +13,7 @@ import {
 } from '@ionic/angular';
 
 import { AddTransactionComponent } from '../shared/add-transaction/add-transaction.component';
+import { TEXTS } from '../texts/texts';
 
 @Component({
   selector: 'app-tabs',
@@ -20,6 +21,7 @@ import { AddTransactionComponent } from '../shared/add-transaction/add-transacti
   imports: [IonFab, IonFabButton, IonFabList, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
 })
 export class TabsPage {
+  readonly texts = inject(TEXTS);
   private readonly modals = inject(ModalController);
   private readonly routerOutlet = inject(IonRouterOutlet);
 

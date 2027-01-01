@@ -1,13 +1,13 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button color="medium" aria-label="Back" (click)="close()">
+      <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="close()">
         <ion-icon slot="icon-only" name="chevron-back-outline" />
       </ion-button>
     </ion-buttons>
-    <ion-title class="ion-text-center">Transaction</ion-title>
+    <ion-title class="ion-text-center">{{ texts.transaction.title }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="danger" aria-label="Remove" (click)="delete()">
+      <ion-button color="danger" [attr.aria-label]="texts.actions.remove" (click)="delete()">
         <ion-icon slot="icon-only" name="trash-outline" />
       </ion-button>
     </ion-buttons>
@@ -16,24 +16,24 @@
 
 <ion-content class="ion-padding">
   <div [class]="isExpense() ? 'expense' : 'income'" class="ion-padding ion-text-center">
-    <h1>{{ transaction().amount | currency: 'EUR' }}</h1>
-    <p>{{ transaction().date | date: 'EEEE, d MMMM y' }}</p>
+    <h1>{{ transaction().amount | currency }}</h1>
+    <p>{{ transaction().date | date: 'fullDate' }}</p>
   </div>
 
   <ion-grid>
     <ion-row class="overview ion-text-center">
       <ion-col>
-        <ion-text color="medium">Type</ion-text>
-        <div>{{ isExpense() ? 'Expense' : 'Income' }}</div>
+        <ion-text color="medium">{{ texts.transaction.type }}</ion-text>
+        <div>{{ isExpense() ? texts.transaction.expense : texts.transaction.income }}</div>
       </ion-col>
       <ion-col>
-        <ion-text color="medium">Category</ion-text>
+        <ion-text color="medium">{{ texts.transaction.category }}</ion-text>
         <div>{{ transaction().category.name }}</div>
       </ion-col>
     </ion-row>
     <ion-row class="ion-padding-vertical">
       <ion-col>
-        <ion-text color="medium">Description</ion-text>
+        <ion-text color="medium">{{ texts.transaction.description }}</ion-text>
         <div>{{ transaction().description }}</div>
       </ion-col>
     </ion-row>
@@ -42,6 +42,6 @@
 
 <ion-footer>
   <ion-toolbar class="ion-text-center">
-    <ion-button (click)="edit()">Edit</ion-button>
+    <ion-button (click)="edit()">{{ texts.actions.edit }}</ion-button>
   </ion-toolbar>
 </ion-footer>

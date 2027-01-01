@@ -1,13 +1,15 @@
-<ion-button (click)="modal().present()">See your financial report ></ion-button>
+<ion-button (click)="modal().present()">{{ texts.report.open }}</ion-button>
 
 <ion-modal>
   <ng-template>
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button (click)="modal().dismiss()">Close</ion-button>
+          <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="modal().dismiss()">
+            <ion-icon slot="icon-only" name="chevron-back-outline" />
+          </ion-button>
         </ion-buttons>
-        <ion-title>Report for {{ finance.month$ | async | date: 'MMMM y' }}</ion-title>
+        <ion-title class="ion-text-center">{{ texts.report.title((finance.month$ | async | date: 'MMMM y')!) }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
@@ -16,25 +18,25 @@
         <ion-list lines="none">
           <ion-item>
             <ion-label>
-              <h2>You spent {{ report.expenses | currency: 'EUR' }}</h2>
+              <h2>{{ texts.report.spent((report.expenses | currency)!) }}</h2>
               @if (biggest('expenses', report); as biggest) {
-                <p>The most for {{ biggest.category.name }}: {{ biggest.expenses | currency: 'EUR' }}</p>
+                <p>{{ texts.report.spentMost(biggest.category.name, (biggest.expenses | currency)!) }}</p>
               }
             </ion-label>
           </ion-item>
           <ion-item>
             <ion-label>
-              <h2>You earned {{ report.income | currency: 'EUR' }}</h2>
+              <h2>{{ texts.report.earned((report.income | currency)!) }}</h2>
               @if (biggest('income', report); as biggest) {
-                <p>The most from {{ biggest.category.name }}: {{ biggest.income | currency: 'EUR' }}</p>
+                <p>{{ texts.report.earnedMost(biggest.category.name, (biggest.income | currency)!) }}</p>
               }
             </ion-label>
           </ion-item>
           @for (exceeded of overBudget(report); track exceeded.category.id) {
             <ion-item>
               <ion-label color="danger">
-                <h2>{{ exceeded.category.name }} is over budget</h2>
-                <p>{{ exceeded.expenses | currency: 'EUR' }} of {{ exceeded.category.budget | currency: 'EUR' }}</p>
+                <h2>{{ texts.report.overBudget(exceeded.category.name) }}</h2>
+                <p>{{ texts.budget.used((exceeded.expenses | currency)!, (exceeded.category.budget | currency)!) }}</p>
               </ion-label>
             </ion-item>
           }
