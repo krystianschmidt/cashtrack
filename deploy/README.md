@@ -11,6 +11,30 @@ To undo a change, revert its commit on `main`.
 
 Dependabot proposes updates of the libraries, the base images and PostgreSQL every week. New major versions of the frontend libraries are up to you, see [`dependabot.yml`](../.github/dependabot.yml). Merging such a pull request on GitHub is a push to `main` like any other.
 
+## Set up the repository
+
+These settings on GitHub are not part of the code, so a copy of the repository needs them again. In a fork, also replace `krystianschmidt/cashtrack` in [`ci.yml`](../.github/workflows/ci.yml) and [`compose.yaml`](compose.yaml).
+
+1. Push `main`. The pipeline creates the images and the branch `deploy`. It needs no secrets.
+2. Check that the packages `cashtrack/backend` and `cashtrack/frontend` of your account are public. Otherwise, the server cannot pull them without signing in.
+3. Add a branch ruleset under *Settings > Rulesets*:
+
+   | Field | Value |
+   |---|---|
+   | Enforcement status | *Active* |
+   | Target branches | `main` and `deploy` |
+   | Rules | only *Restrict deletions* and *Block force pushes* |
+
+   Required pull requests or checks would keep the pipeline from writing to `deploy`.
+
+4. Turn on these features under *Settings > Advanced Security*:
+
+   | Feature | Purpose |
+   |---|---|
+   | *Private vulnerability reporting* | The form that [`SECURITY.md`](../SECURITY.md) leads to |
+   | *Dependabot alerts* | Tells you about vulnerable libraries |
+   | *CodeQL analysis* with the *Default* setup | Searches the code for vulnerabilities after every push and every week |
+
 ## Set up a server
 
 You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for HTTPS that runs in a Docker network of its own.
@@ -31,6 +55,7 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
 
    | Field | Value |
    |---|---|
+   | Name | `cashtrack` |
    | Source | the one from step 2 |
    | Repository reference | `refs/heads/deploy` |
    | Compose path | `compose.yaml` |
@@ -47,8 +72,24 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | `PROXY_NETWORK` | `proxy` | Docker network of the reverse proxy |
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
 
-5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`. The proxy has to add the headers `X-Forwarded-For` and `X-Forwarded-Proto`, as most of them do by default. If the domain only uses HTTPS, let the proxy also send the header `Strict-Transport-Security`.
+5. Let the domain point to the reverse proxy, and forward it there to `http://cashtrack-frontend:8080`.
+   - The proxy has to add the headers `X-Forwarded-For` and `X-Forwarded-Proto`, as most of them do by default.
+   - If the domain only uses HTTPS, let the proxy also send the header `Strict-Transport-Security`.
+   - Leave the cache of the proxy off. The web app tells browsers itself which files they can keep.
+   - If nobody needs the application away from home, only allow addresses of your own network.
 6. As long as there are no users, the container `cashtrack-backend` writes an invitation code to its log at every start. Register the administrator with it on `/auth/register`. Administrators invite everyone else on their profile page.
+7. Let a tool like [Uptime Kuma](https://uptime.kuma.pet) tell you about failures:
+
+   | Monitor | Target | Good |
+   |---|---|---|
+   | HTTP with a keyword, from a container in the network of the reverse proxy | `http://cashtrack-frontend:8080/api/actuator/health` | The answer contains `UP`. Without the database, it is `DOWN` with the status 503. |
+   | Docker container | `cashtrack-backup` | `healthy`, see [Backup](#backup). Uptime Kuma needs version 2.1 to report `unhealthy` as a failure. |
+
+8. Every update leaves the previous images behind. Delete them with a weekly task of a user who can use Docker. This command only affects images of cashtrack that are not in use and older than two weeks:
+
+   ```bash
+   docker image prune --all --force --filter "label=org.opencontainers.image.source=https://github.com/krystianschmidt/cashtrack" --filter "until=336h"
+   ```
 
 ## Database
 
@@ -81,6 +122,8 @@ docker start cashtrack-backend
 ```
 
 The current database is only dropped after the dump has been read completely. Everyone has to sign in again afterwards.
+
+On a new server, set up the stack with the same `ENCRYPTION_KEY` and an empty folder `db`. `DB_PASSWORD` can be a new one. Then copy the dump to the folder `backup` and restore it in the same way.
 
 ## Lost authenticator app
 
