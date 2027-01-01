@@ -12,6 +12,7 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'http://localhost:8080',
     channel: 'chrome', // the one that is installed anyway
     locale: 'en-US',
+    contextOptions: { reducedMotion: 'reduce' }, // no animations to wait for
     actionTimeout: 10_000,
     trace: 'retain-on-failure',
   },

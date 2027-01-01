@@ -10,6 +10,7 @@ const username = `jane-${randomUUID().slice(0, 8)}`;
 const password = randomUUID();
 
 test('a new user registers, keeps track of money and signs in again', async ({ page }) => {
+  const home = page.locator('app-home'); // other tabs show the same transactions
   let key = '';
 
   await test.step('register', async () => {
@@ -46,8 +47,8 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await add(page, 'income', '100', 'Cashback');
 
     await page.getByRole('tab', { name: 'Home' }).click();
-    await expect(page.getByText('€87.50')).toBeVisible();
-    await expect(page.getByText('Pizza')).toBeVisible();
+    await expect(home.getByText('€87.50')).toBeVisible();
+    await expect(home.getByText('Pizza')).toBeVisible();
   });
 
   await test.step('exceed a budget', async () => {
@@ -68,13 +69,13 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
 
   await test.step('remove a transaction', async () => {
     await page.getByRole('tab', { name: 'Home' }).click();
-    await page.getByRole('button', { name: 'Pizza' }).click();
+    await home.getByRole('button', { name: 'Pizza' }).click();
     const remove = page.getByRole('button', { name: 'Remove' });
     await remove.click();
     await closeWith(page, 'Yes');
     await expect(remove).toBeHidden();
-    await expect(page.getByText('€87.50')).toBeHidden();
-    await expect(page.getByText('Pizza')).toBeHidden();
+    await expect(home.getByText('€87.50')).toBeHidden();
+    await expect(home.getByText('Pizza')).toBeHidden();
   });
 
   await test.step('sign out and in again', async () => {
@@ -87,7 +88,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Log in' }).click();
     await page.getByLabel('6-digit code of the app').fill(oneTimePassword(key, 'next'));
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByText('Cashback')).toBeVisible();
+    await expect(home.getByText('Cashback')).toBeVisible();
   });
 });
 
