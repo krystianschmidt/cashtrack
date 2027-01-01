@@ -152,6 +152,24 @@ export const en = {
   settings: {
     language: 'Language',
     browserLanguage: 'As in the browser',
+    theme: 'Appearance',
+    deviceTheme: 'As on the device',
+    light: 'Light',
+    dark: 'Dark',
+  },
+
+  security: {
+    title: 'Security',
+    changePassword: 'Change your password',
+    changePasswordHint: 'All other devices will be logged out.',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    passwordChanged: 'Your new password is saved.',
+    newRecoveryCode: 'Get a new recovery code',
+    newRecoveryCodeHint: 'Your previous code will not work any more.',
+    logOutOthers: 'Log out all other devices',
+    reallyLogOutOthers: 'Log out all other devices?',
+    othersLoggedOut: 'All other devices are logged out.',
   },
 
   invitation: {

@@ -1,11 +1,6 @@
 <ion-content class="ion-padding">
   @if (session().recoveryCode; as recoveryCode) {
-    <div class="page">
-      <h1>{{ texts.secondStep.yourRecoveryCode }}</h1>
-      <p>{{ texts.secondStep.recoveryCodeHint }}</p>
-      <h2 class="code">{{ recoveryCode }}</h2>
-      <ion-button expand="block" (click)="goOn()">{{ texts.secondStep.saved }}</ion-button>
-    </div>
+    <app-recovery-code [code]="recoveryCode" (saved)="goOn()" />
   } @else {
     <form #form="ngForm" (ngSubmit)="send()" class="page">
       @if (session().setup; as setup) {

@@ -1,5 +1,6 @@
 package de.krystianschmidt.cashtrack.account;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,7 +10,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The steps of registration and sign-in. A wrong password or code ends in a {@link BadCredentialsException}. */
+/**
+ * The steps of registration and sign-in, and what can be changed later. A wrong password or code ends in a
+ * {@link BadCredentialsException}.
+ */
 @Service
 class Accounts {
 
@@ -27,6 +31,11 @@ class Accounts {
         this.users = users;
         this.invitations = invitations;
         this.clock = clock;
+    }
+
+    /** Bcrypt has this limit. */
+    static boolean isTooLong(String password) {
+        return password != null && password.getBytes(StandardCharsets.UTF_8).length > 72;
     }
 
     /** If the username is taken, the transaction is undone and the invitation stays valid. */
@@ -77,5 +86,26 @@ class Accounts {
         String recoveryCode = secondFactor.createRecoveryCode();
         User user = users.findWithLockById(userId).orElseThrow();
         return Optional.of(new Verified(users.save(user.withSecondFactor(secondFactor)), recoveryCode));
+    }
+
+    @Transactional
+    User changePassword(UUID userId, String currentPassword, String newPassword) {
+        User user = findByPassword(userId, currentPassword);
+        return users.save(user.withPassword(passwordEncoder.encode(newPassword)));
+    }
+
+    /** The previous recovery code is worth nothing any more then. */
+    @Transactional
+    String replaceRecoveryCode(UUID userId, String password) {
+        User user = findByPassword(userId, password);
+        String recoveryCode = user.secondFactor().createRecoveryCode();
+        users.save(user);
+        return recoveryCode;
+    }
+
+    private User findByPassword(UUID userId, String password) {
+        return users.findWithLockById(userId)
+                .filter(user -> passwordEncoder.matches(password, user.password()))
+                .orElseThrow(() -> new BadCredentialsException("password.wrong"));
     }
 }

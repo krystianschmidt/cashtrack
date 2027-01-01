@@ -1,6 +1,9 @@
 package de.krystianschmidt.cashtrack.account;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import de.krystianschmidt.cashtrack.MovableClock;
+import de.krystianschmidt.cashtrack.account.SessionResponse.Step;
 import java.net.CookieManager;
 import java.net.HttpCookie;
 import java.net.http.HttpClient;
@@ -12,6 +15,7 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.core.env.Environment;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 /** Provides clients that behave like the app in a browser: they keep cookies and send the CSRF token back. */
 @TestComponent
@@ -61,6 +65,31 @@ public class Browsers {
     void register(RestTestClient browser, String username) {
         browser.post().uri("/auth/register").body(registration(invitations.create(false).code(), username))
                 .exchangeSuccessfully();
+    }
+
+    static SessionResponse assertStep(RestTestClient browser, Step step) {
+        SessionResponse session = browser.get().uri("/auth/session").exchange()
+                .expectStatus().isOk()
+                .expectBody(SessionResponse.class).returnResult().getResponseBody();
+        assertThat(session.step()).isEqualTo(step);
+        return session;
+    }
+
+    static ResponseSpec login(RestTestClient browser, String username, String password) {
+        return browser.post().uri("/auth/login").body(Map.of("username", username, "password", password)).exchange();
+    }
+
+    static ResponseSpec code(RestTestClient browser, String code) {
+        return browser.post().uri("/auth/totp").body(Map.of("code", code)).exchange();
+    }
+
+    static SessionResponse sendCode(RestTestClient browser, String code) {
+        return code(browser, code).expectStatus().isOk()
+                .expectBody(SessionResponse.class).returnResult().getResponseBody();
+    }
+
+    static ResponseSpec recover(RestTestClient browser, String code) {
+        return browser.post().uri("/auth/recovery").body(Map.of("code", code)).exchange();
     }
 
     static Map<String, String> registration(String invitation, String username) {

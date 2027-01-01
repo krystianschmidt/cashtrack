@@ -48,6 +48,15 @@ class FailedAttempts {
         return clients.guard(clientOf(address), limit, () -> usernames.guard(username, Integer.MAX_VALUE, attempt));
     }
 
+    /**
+     * For the password of someone who is signed in already.
+     *
+     * @throws TooManyAttemptsException if the user has to wait
+     */
+    <T> T guard(CurrentUser user, Supplier<T> attempt) {
+        return clients.guard(user.getName(), LIMIT_PER_CLIENT, attempt);
+    }
+
     /** With IPv6, one connection has a whole /64 network of addresses. */
     private static String clientOf(String address) {
         try {

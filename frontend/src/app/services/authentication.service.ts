@@ -52,6 +52,21 @@ export class AuthenticationService {
     await this.load();
   }
 
+  /** Signs out all other devices as well. */
+  changePassword(currentPassword: string, newPassword: string): Promise<unknown> {
+    return firstValueFrom(this.http.put('/api/account/password', { currentPassword, newPassword }));
+  }
+
+  /** The previous recovery code does not work any more then. */
+  async createRecoveryCode(password: string): Promise<string> {
+    const request = this.http.post<{ recoveryCode: string }>('/api/account/recovery-code', { password });
+    return (await firstValueFrom(request)).recoveryCode;
+  }
+
+  logOutOtherDevices(): Promise<unknown> {
+    return firstValueFrom(this.http.delete('/api/account/other-sessions'));
+  }
+
   invite(): Promise<Invitation> {
     return firstValueFrom(this.http.post<Invitation>('/api/invitations', null));
   }

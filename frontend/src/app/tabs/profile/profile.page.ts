@@ -1,8 +1,7 @@
 import { formatDate } from '@angular/common';
-import { Component, inject, LOCALE_ID, Type, viewChild } from '@angular/core';
+import { Component, inject, LOCALE_ID, Type } from '@angular/core';
 import {
   AlertController,
-  IonButton,
   IonCol,
   IonContent,
   IonGrid,
@@ -11,7 +10,6 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonModal,
   IonRouterOutlet,
   IonRow,
   IonText,
@@ -22,6 +20,7 @@ import {
 } from '@ionic/angular';
 
 import { AuthenticationService } from '../../services/authentication.service';
+import { DialogService } from '../../services/dialog.service';
 import { TEXTS } from '../../texts/texts';
 import { CategoriesComponent } from './categories/categories.component';
 import { PlaceholderComponent } from './placeholder/placeholder.component';
@@ -32,7 +31,6 @@ import { SettingsComponent } from './settings/settings.component';
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.scss',
   imports: [
-    IonButton,
     IonCol,
     IonContent,
     IonGrid,
@@ -41,7 +39,6 @@ import { SettingsComponent } from './settings/settings.component';
     IonItem,
     IonLabel,
     IonList,
-    IonModal,
     IonRow,
     IonText,
     IonTitle,
@@ -49,11 +46,10 @@ import { SettingsComponent } from './settings/settings.component';
   ],
 })
 export class ProfilePage {
-  /** Asks whether the user really wants to log out. */
-  readonly modal = viewChild.required(IonModal);
   readonly authentication = inject(AuthenticationService);
   readonly texts = inject(TEXTS);
   private readonly alerts = inject(AlertController);
+  private readonly dialogs = inject(DialogService);
   private readonly locale = inject(LOCALE_ID);
   private readonly modals = inject(ModalController);
   private readonly navigation = inject(NavController);
@@ -87,9 +83,10 @@ export class ProfilePage {
   }
 
   async logout() {
-    await this.modal().dismiss();
-    await this.authentication.logout();
-    await this.navigation.navigateRoot(this.authentication.page());
+    if (await this.dialogs.confirm(this.texts.profile.reallyLogOut)) {
+      await this.authentication.logout();
+      await this.navigation.navigateRoot(this.authentication.page());
+    }
   }
 
   private async open(component: Type<unknown>, componentProps = {}) {

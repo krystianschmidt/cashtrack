@@ -3,10 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertController, IonRouterOutlet, NavController } from '@ionic/angular';
 
 import { AuthenticationService } from '../../services/authentication.service';
+import { DialogService } from '../../services/dialog.service';
 import { ProfilePage } from './profile.page';
 
 describe('ProfilePage', () => {
   const alerts = { create: vi.fn() };
+  const dialogs = { confirm: vi.fn() };
   const navigation = { navigateRoot: vi.fn() };
   let component: ProfilePage;
   let fixture: ComponentFixture<ProfilePage>;
@@ -18,6 +20,7 @@ describe('ProfilePage', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AlertController, useValue: alerts },
+        { provide: DialogService, useValue: dialogs },
         { provide: IonRouterOutlet, useValue: {} },
         { provide: NavController, useValue: navigation },
       ],
@@ -58,13 +61,19 @@ describe('ProfilePage', () => {
   });
 
   it('should open the login after the logout', async () => {
-    await signIn(true);
-    vi.spyOn(component.modal(), 'dismiss').mockResolvedValue(true);
+    dialogs.confirm.mockResolvedValue(true);
     const logout = component.logout();
     await vi.waitFor(() => api.expectOne('/api/auth/logout').flush(null));
     await vi.waitFor(() => api.expectOne('/api/auth/session').flush({ step: 'PASSWORD' }));
     await logout;
 
     expect(navigation.navigateRoot).toHaveBeenCalledExactlyOnceWith('/auth/login');
+  });
+
+  it('should not log out without a confirmation', async () => {
+    dialogs.confirm.mockResolvedValue(false);
+    await component.logout();
+
+    api.expectNone('/api/auth/logout');
   });
 });

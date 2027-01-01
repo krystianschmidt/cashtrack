@@ -91,10 +91,18 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await expect(home.getByText('Cashback')).toBeVisible();
   });
 
-  await test.step('change the language', async () => {
+  await test.step('change the password', async () => {
     await page.getByRole('tab', { name: 'Profile' }).click();
     await page.getByRole('button', { name: 'Settings' }).click();
-    await page.locator('app-settings ion-select').click();
+    await page.getByRole('button', { name: 'Change your password' }).click();
+    await page.getByRole('textbox', { name: 'Current password' }).fill(password);
+    await page.getByRole('textbox', { name: 'New password' }).fill(randomUUID());
+    await closeWith(page, 'Save');
+    await expect(page.getByText('Your new password is saved.')).toBeVisible();
+  });
+
+  await test.step('change the language', async () => {
+    await page.locator('app-settings ion-select').first().click();
     await page.getByRole('radio', { name: 'Deutsch' }).click();
 
     await page.getByRole('tab', { name: 'Start' }).click();

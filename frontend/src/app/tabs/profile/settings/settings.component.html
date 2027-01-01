@@ -19,5 +19,29 @@
         <ion-select-option value="en">English</ion-select-option>
       </ion-select>
     </ion-item>
+    <ion-item>
+      <ion-select [label]="texts.settings.theme" interface="popover" [value]="theme"
+                  (ionChange)="changeTheme($event.detail.value)">
+        <ion-select-option [value]="null">{{ texts.settings.deviceTheme }}</ion-select-option>
+        <ion-select-option value="light">{{ texts.settings.light }}</ion-select-option>
+        <ion-select-option value="dark">{{ texts.settings.dark }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  <h2>{{ texts.security.title }}</h2>
+  <ion-list class="border-round">
+    <ion-item button [detail]="false" (click)="changePassword()">
+      <ion-icon name="lock-closed-outline" slot="start" />
+      <ion-label>{{ texts.security.changePassword }}</ion-label>
+    </ion-item>
+    <ion-item button [detail]="false" (click)="replaceRecoveryCode()">
+      <ion-icon name="key-outline" slot="start" />
+      <ion-label>{{ texts.security.newRecoveryCode }}</ion-label>
+    </ion-item>
+    <ion-item button [detail]="false" (click)="logOutOtherDevices()">
+      <ion-icon name="phone-portrait-outline" slot="start" />
+      <ion-label>{{ texts.security.logOutOthers }}</ion-label>
+    </ion-item>
   </ion-list>
 </ion-content>

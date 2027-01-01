@@ -1,8 +1,13 @@
 package de.krystianschmidt.cashtrack.account;
 
 import static de.krystianschmidt.cashtrack.account.Browsers.PASSWORD;
+import static de.krystianschmidt.cashtrack.account.Browsers.assertStep;
+import static de.krystianschmidt.cashtrack.account.Browsers.code;
+import static de.krystianschmidt.cashtrack.account.Browsers.login;
 import static de.krystianschmidt.cashtrack.account.Browsers.newUsername;
+import static de.krystianschmidt.cashtrack.account.Browsers.recover;
 import static de.krystianschmidt.cashtrack.account.Browsers.registration;
+import static de.krystianschmidt.cashtrack.account.Browsers.sendCode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
@@ -232,37 +237,12 @@ class SignInTest {
                 .expectBody().jsonPath("$.detail").isEqualTo("Wrong username or password.");
     }
 
-    private static SessionResponse assertStep(RestTestClient browser, Step step) {
-        SessionResponse session = browser.get().uri("/auth/session").exchange()
-                .expectStatus().isOk()
-                .expectBody(SessionResponse.class).returnResult().getResponseBody();
-        assertThat(session.step()).isEqualTo(step);
-        return session;
-    }
-
     private static void assertNoAccess(RestTestClient browser) {
         browser.get().uri("/categories").exchange().expectStatus().isUnauthorized();
-    }
-
-    private static ResponseSpec login(RestTestClient browser, String username, String password) {
-        return browser.post().uri("/auth/login").body(Map.of("username", username, "password", password)).exchange();
     }
 
     private ResponseSpec loginFrom(String address, RestTestClient browser, String password) {
         return browser.post().uri("/auth/login").header("X-Forwarded-For", address)
                 .body(Map.of("username", username, "password", password)).exchange();
-    }
-
-    private static ResponseSpec code(RestTestClient browser, String code) {
-        return browser.post().uri("/auth/totp").body(Map.of("code", code)).exchange();
-    }
-
-    private static SessionResponse sendCode(RestTestClient browser, String code) {
-        return code(browser, code).expectStatus().isOk()
-                .expectBody(SessionResponse.class).returnResult().getResponseBody();
-    }
-
-    private static ResponseSpec recover(RestTestClient browser, String code) {
-        return browser.post().uri("/auth/recovery").body(Map.of("code", code)).exchange();
     }
 }

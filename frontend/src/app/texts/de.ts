@@ -154,6 +154,24 @@ export const de: Texts = {
   settings: {
     language: 'Sprache',
     browserLanguage: 'Wie im Browser',
+    theme: 'Design',
+    deviceTheme: 'Wie auf dem Gerät',
+    light: 'Hell',
+    dark: 'Dunkel',
+  },
+
+  security: {
+    title: 'Sicherheit',
+    changePassword: 'Passwort ändern',
+    changePasswordHint: 'Alle anderen Geräte werden dabei abgemeldet.',
+    currentPassword: 'Aktuelles Passwort',
+    newPassword: 'Neues Passwort',
+    passwordChanged: 'Dein neues Passwort ist gespeichert.',
+    newRecoveryCode: 'Neuer Wiederherstellungscode',
+    newRecoveryCodeHint: 'Dein bisheriger Code gilt dann nicht mehr.',
+    logOutOthers: 'Andere Geräte abmelden',
+    reallyLogOutOthers: 'Alle anderen Geräte abmelden?',
+    othersLoggedOut: 'Alle anderen Geräte sind abgemeldet.',
   },
 
   invitation: {

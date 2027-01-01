@@ -43,33 +43,11 @@
             <ion-label>{{ texts.profile.invite }}</ion-label>
           </ion-item>
         }
-        <ion-item button [detail]="false" (click)="modal().present()">
+        <ion-item button [detail]="false" (click)="logout()">
           <ion-icon name="log-out-outline" slot="start" />
           <ion-label>{{ texts.profile.logOut }}</ion-label>
         </ion-item>
       </ion-list>
     </div>
   </ion-grid>
-
-  <ion-modal [initialBreakpoint]="0.25" [breakpoints]="[0, 0.25]">
-    <ng-template>
-      <ion-content>
-        <ion-grid>
-          <ion-row class="ion-text-center">
-            <ion-col class="ion-padding">
-              <ion-title>{{ texts.profile.reallyLogOut }}</ion-title>
-            </ion-col>
-          </ion-row>
-          <ion-row class="ion-text-center">
-            <ion-col>
-              <ion-button class="w-75" (click)="modal().dismiss()">{{ texts.actions.no }}</ion-button>
-            </ion-col>
-            <ion-col>
-              <ion-button class="w-75" (click)="logout()">{{ texts.actions.yes }}</ion-button>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-      </ion-content>
-    </ng-template>
-  </ion-modal>
 </ion-content>

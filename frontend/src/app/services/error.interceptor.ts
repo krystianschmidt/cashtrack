@@ -1,11 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { ModalController, NavController, ToastController } from '@ionic/angular';
+import { ModalController, NavController } from '@ionic/angular';
 import { tap } from 'rxjs';
 
 import { Texts } from '../texts/en';
 import { TEXTS } from '../texts/texts';
 import { AuthenticationService } from './authentication.service';
+import { DialogService } from './dialog.service';
 
 /** The API explains errors that the user can do something about. */
 export function errorMessage(error: unknown, texts: Texts): string {
@@ -21,14 +22,13 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
   const authentication = inject(AuthenticationService);
+  const dialogs = inject(DialogService);
   const modals = inject(ModalController);
   const navigation = inject(NavController);
   const texts = inject(TEXTS);
-  const toasts = inject(ToastController);
   return next(request).pipe(tap({
     error: async (error: HttpErrorResponse) => {
-      const toast = await toasts.create({ message: errorMessage(error, texts), color: 'danger', duration: 5000 });
-      await toast.present();
+      await dialogs.tell(errorMessage(error, texts), 'danger');
       if (error.status === 401) {
         await authentication.load().catch(() => {});
         while (await modals.getTop() && await modals.dismiss()) {

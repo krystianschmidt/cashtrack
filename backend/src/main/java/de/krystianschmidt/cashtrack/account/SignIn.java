@@ -80,12 +80,13 @@ class SignIn {
         save(user, authorities, null, VALIDITY, request, response);
     }
 
-    /** One of them could be on a lost phone. */
-    void endOtherSessions(User user, HttpServletRequest request) {
-        String current = request.getSession().getId();
-        sessions.findByPrincipalName(user.id().toString()).keySet().stream()
-                .filter(id -> !id.equals(current))
+    /** One of them could be on a lost phone. This session gets a new ID, in case someone has copied its cookie. */
+    void endOtherSessions(CurrentUser user, HttpServletRequest request) {
+        String thisSession = request.getSession().getId();
+        sessions.findByPrincipalName(user.getName()).keySet().stream()
+                .filter(id -> !id.equals(thisSession))
                 .forEach(sessions::deleteById);
+        request.changeSessionId();
     }
 
     boolean isComplete(Authentication authentication) {

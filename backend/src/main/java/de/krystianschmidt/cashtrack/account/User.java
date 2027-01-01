@@ -15,6 +15,10 @@ record User(
         boolean admin,
         @Embedded.Nullable(prefix = "totp_") SecondFactor secondFactor) {
 
+    User withPassword(String newPassword) {
+        return new User(id, username, name, newPassword, admin, secondFactor);
+    }
+
     User withSecondFactor(SecondFactor newSecondFactor) {
         return new User(id, username, name, password, admin, newSecondFactor);
     }

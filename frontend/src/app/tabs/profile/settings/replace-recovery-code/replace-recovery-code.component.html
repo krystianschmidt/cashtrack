@@ -1,0 +1,33 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" [attr.aria-label]="texts.actions.back" (click)="close()">
+        <ion-icon slot="icon-only" name="chevron-back-outline" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="ion-text-center">{{ texts.secondStep.recoveryCode }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (recoveryCode(); as recoveryCode) {
+    <app-recovery-code [code]="recoveryCode" (saved)="close()" />
+  } @else {
+    <form #form="ngForm" (ngSubmit)="send()" class="page">
+      <p>{{ texts.security.newRecoveryCodeHint }}</p>
+
+      <!-- Tells password managers whose password this is -->
+      <input type="text" name="username" autocomplete="username" [value]="username" hidden />
+      <ion-item>
+        <ion-input [label]="texts.security.currentPassword" labelPlacement="floating" name="password"
+                   [(ngModel)]="password" type="password" autocomplete="current-password" required>
+          <ion-input-password-toggle slot="end" />
+        </ion-input>
+      </ion-item>
+
+      <ion-button type="submit" expand="block" [disabled]="form.invalid || busy()">
+        {{ texts.security.newRecoveryCode }}
+      </ion-button>
+    </form>
+  }
+</ion-content>

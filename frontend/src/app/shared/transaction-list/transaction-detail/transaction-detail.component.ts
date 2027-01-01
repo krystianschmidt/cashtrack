@@ -1,7 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import {
-  AlertController,
   IonButton,
   IonButtons,
   IonCol,
@@ -18,6 +17,7 @@ import {
 } from '@ionic/angular';
 
 import { Transaction } from '../../../models/transaction';
+import { DialogService } from '../../../services/dialog.service';
 import { FinanceService } from '../../../services/finance.service';
 import { TEXTS } from '../../../texts/texts';
 import { AddTransactionComponent } from '../../add-transaction/add-transaction.component';
@@ -48,9 +48,9 @@ export class TransactionDetailComponent {
   readonly isExpense = computed(() => this.transaction().amount < 0);
   readonly texts = inject(TEXTS);
 
+  private readonly dialogs = inject(DialogService);
   private readonly finance = inject(FinanceService);
   private readonly modals = inject(ModalController);
-  private readonly alerts = inject(AlertController);
 
   close() {
     return this.modals.dismiss();
@@ -68,15 +68,7 @@ export class TransactionDetailComponent {
   }
 
   async delete() {
-    const question = await this.alerts.create({
-      header: this.texts.transaction.reallyRemove,
-      buttons: [
-        { text: this.texts.actions.no, role: 'cancel' },
-        { text: this.texts.actions.yes, role: 'destructive' },
-      ],
-    });
-    await question.present();
-    if ((await question.onDidDismiss()).role === 'destructive') {
+    if (await this.dialogs.confirm(this.texts.transaction.reallyRemove)) {
       await this.finance.deleteTransaction(this.transaction().id);
       await this.close();
     }

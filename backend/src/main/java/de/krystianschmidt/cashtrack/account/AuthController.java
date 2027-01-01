@@ -9,7 +9,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -52,10 +51,9 @@ class AuthController {
             username = User.normalizeUsername(username);
         }
 
-        /** The limit of bcrypt. */
         @AssertTrue(message = "{password.too-long}")
         boolean isPasswordLength() {
-            return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
+            return !Accounts.isTooLong(password);
         }
     }
 
@@ -109,7 +107,7 @@ class AuthController {
                 : accounts.replaceSecondFactor(current.id(), newKey, body.code());
         Verified verified = result.orElseThrow(() -> new BadCredentialsException("code.wrong"));
         if (newKey != null) {
-            signIn.endOtherSessions(verified.user(), request);
+            signIn.endOtherSessions(current, request);
         }
         signIn.complete(verified.user(), request, response);
         return SessionResponse.done(verified.user(), verified.recoveryCode());

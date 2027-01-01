@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { IonButton, IonContent, IonInput, IonItem, IonText } from '@ionic/angular';
 
 import { QrCodeComponent } from '../qr-code/qr-code.component';
+import { RecoveryCodeComponent } from '../recovery-code/recovery-code.component';
 import { SignInPage } from '../sign-in-page';
 
 /** Asks for a code of the authenticator app. Before the first one, it helps to set the app up. */
@@ -10,7 +11,7 @@ import { SignInPage } from '../sign-in-page';
   selector: 'app-second-step',
   templateUrl: './second-step.component.html',
   styleUrl: '../sign-in-page.scss',
-  imports: [FormsModule, IonButton, IonContent, IonInput, IonItem, IonText, QrCodeComponent],
+  imports: [FormsModule, IonButton, IonContent, IonInput, IonItem, IonText, QrCodeComponent, RecoveryCodeComponent],
 })
 export class SecondStepComponent extends SignInPage {
   readonly session = this.authentication.session;

@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AlertController, ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular';
 
 import { EXPENSE } from '../../../../testing/samples';
+import { DialogService } from '../../../services/dialog.service';
 import { FinanceService } from '../../../services/finance.service';
 import { LANGUAGE } from '../../../texts/texts';
 import { TransactionDetailComponent } from './transaction-detail.component';
 
 describe('TransactionDetailComponent', () => {
-  const alerts = { create: vi.fn() };
+  const dialogs = { confirm: vi.fn() };
   const modals = { create: vi.fn(), dismiss: vi.fn() };
   const finance = { deleteTransaction: vi.fn() };
   let component: TransactionDetailComponent;
@@ -17,7 +18,7 @@ describe('TransactionDetailComponent', () => {
     vi.resetAllMocks();
     TestBed.configureTestingModule({
       providers: [
-        { provide: AlertController, useValue: alerts },
+        { provide: DialogService, useValue: dialogs },
         { provide: ModalController, useValue: modals },
         { provide: FinanceService, useValue: finance },
       ],
@@ -28,7 +29,7 @@ describe('TransactionDetailComponent', () => {
     await fixture.whenStable();
   });
 
-  /** A dialog that the user closes with this button. */
+  /** A dialog that the user closes like this. */
   function dialog(role: string) {
     return { present: async () => {}, onDidDismiss: async () => ({ role }) };
   }
@@ -56,7 +57,7 @@ describe('TransactionDetailComponent', () => {
   });
 
   it('should remove the transaction after a confirmation', async () => {
-    alerts.create.mockResolvedValue(dialog('destructive'));
+    dialogs.confirm.mockResolvedValue(true);
     await component.delete();
 
     expect(finance.deleteTransaction).toHaveBeenCalledExactlyOnceWith('t1');
@@ -64,7 +65,7 @@ describe('TransactionDetailComponent', () => {
   });
 
   it('should keep the transaction without a confirmation', async () => {
-    alerts.create.mockResolvedValue(dialog('cancel'));
+    dialogs.confirm.mockResolvedValue(false);
     await component.delete();
 
     expect(finance.deleteTransaction).not.toHaveBeenCalled();
