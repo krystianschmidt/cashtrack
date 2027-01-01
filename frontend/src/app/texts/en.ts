@@ -142,11 +142,10 @@ export const en = {
   profile: {
     categories: 'Categories',
     settings: 'Settings',
-    export: 'Export data',
+    export: 'Export transactions',
     invite: 'Invite someone',
     logOut: 'Log out',
     reallyLogOut: 'Log out?',
-    unfinished: 'This page is not finished yet.',
   },
 
   settings: {

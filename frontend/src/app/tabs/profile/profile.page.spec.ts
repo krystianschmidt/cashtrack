@@ -60,6 +60,19 @@ describe('ProfilePage', () => {
     }));
   });
 
+  it('should save all transactions in a file', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:transactions');
+    const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
+    const exporting = component.export();
+    api.expectOne('/api/transactions/export').flush(new Blob(['Date,Category,Amount,Description']));
+    await exporting;
+
+    expect(save).toHaveBeenCalledOnce();
+    const link = save.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toMatch(/^cashtrack-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(link.href).toBe('blob:transactions');
+  });
+
   it('should open the login after the logout', async () => {
     dialogs.confirm.mockResolvedValue(true);
     const logout = component.logout();

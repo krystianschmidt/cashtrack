@@ -7,10 +7,11 @@ A personal finance tracker to host yourself: a mobile-first web app, a REST API 
 - Record income and expenses, browse them by month and filter them
 - Sort them into categories with your own icons and colors
 - Set a monthly budget for a category and see how much of it is spent
+- Export everything as a CSV file for a spreadsheet
 - Several users with separate data. Registration needs an invitation, and signing in needs a password and a code from an authenticator app.
 - In English and German, like the browser or as chosen in the settings
 
-**Status:** hobby project in development, not ready for real data yet. The export is still a placeholder. The Android app cannot connect to a server yet.
+**Status:** hobby project in development, not ready for real data yet. The Android app cannot connect to a server yet.
 
 ## Try it
 

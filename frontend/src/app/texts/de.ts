@@ -144,11 +144,10 @@ export const de: Texts = {
   profile: {
     categories: 'Kategorien',
     settings: 'Einstellungen',
-    export: 'Daten exportieren',
+    export: 'Buchungen exportieren',
     invite: 'Jemanden einladen',
     logOut: 'Abmelden',
     reallyLogOut: 'Abmelden?',
-    unfinished: 'Diese Seite ist noch nicht fertig.',
   },
 
   settings: {

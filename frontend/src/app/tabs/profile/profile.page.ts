@@ -21,9 +21,10 @@ import {
 
 import { AuthenticationService } from '../../services/authentication.service';
 import { DialogService } from '../../services/dialog.service';
+import { FinanceService, toIsoDate } from '../../services/finance.service';
+import { saveFile } from '../../shared/save-file';
 import { TEXTS } from '../../texts/texts';
 import { CategoriesComponent } from './categories/categories.component';
-import { PlaceholderComponent } from './placeholder/placeholder.component';
 import { SettingsComponent } from './settings/settings.component';
 
 @Component({
@@ -50,6 +51,7 @@ export class ProfilePage {
   readonly texts = inject(TEXTS);
   private readonly alerts = inject(AlertController);
   private readonly dialogs = inject(DialogService);
+  private readonly finance = inject(FinanceService);
   private readonly locale = inject(LOCALE_ID);
   private readonly modals = inject(ModalController);
   private readonly navigation = inject(NavController);
@@ -63,8 +65,8 @@ export class ProfilePage {
     return this.open(SettingsComponent);
   }
 
-  openExport() {
-    return this.open(PlaceholderComponent, { title: this.texts.profile.export });
+  async export() {
+    saveFile(await this.finance.exportTransactions(), `cashtrack-${toIsoDate(new Date())}.csv`);
   }
 
   async invite() {
@@ -89,12 +91,8 @@ export class ProfilePage {
     }
   }
 
-  private async open(component: Type<unknown>, componentProps = {}) {
-    const modal = await this.modals.create({
-      presentingElement: this.routerOutlet.nativeEl,
-      component,
-      componentProps,
-    });
+  private async open(component: Type<unknown>) {
+    const modal = await this.modals.create({ component, presentingElement: this.routerOutlet.nativeEl });
     await modal.present();
   }
 }

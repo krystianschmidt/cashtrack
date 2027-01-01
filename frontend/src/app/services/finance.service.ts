@@ -57,6 +57,11 @@ export class FinanceService {
     return this.change(this.http.delete(`/api/transactions/${id}`));
   }
 
+  /** All transactions as a CSV file. */
+  exportTransactions(): Promise<Blob> {
+    return firstValueFrom(this.http.get('/api/transactions/export', { responseType: 'blob' }));
+  }
+
   /** If the request fails, the error interceptor tells the user, and the result is an error as well. */
   private async change(request: Observable<unknown>, month?: string): Promise<void> {
     await firstValueFrom(request);

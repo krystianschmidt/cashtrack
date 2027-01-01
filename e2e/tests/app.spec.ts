@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
 import type { Page } from '@playwright/test';
 
@@ -91,8 +92,14 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await expect(home.getByText('Cashback')).toBeVisible();
   });
 
-  await test.step('change the password', async () => {
+  await test.step('export the transactions', async () => {
     await page.getByRole('tab', { name: 'Profile' }).click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export transactions' }).click();
+    expect(await readFile(await (await download).path(), 'utf8')).toContain('"Food",100.00,"Cashback"');
+  });
+
+  await test.step('change the password', async () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Change your password' }).click();
     await page.getByRole('textbox', { name: 'Current password' }).fill(password);
