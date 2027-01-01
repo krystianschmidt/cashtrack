@@ -51,11 +51,13 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
 
 ## Database
 
-The container `cashtrack-prepare` runs before every new version and then stops. It creates a dump and the role `cashtrack_app`. The application signs in with this role, which owns the tables and has no other rights. The administrator of the database, `cashtrack`, has no password and can only sign in on the server itself:
+The container `cashtrack-prepare` runs before every new version and then stops. It creates the role `cashtrack_app` and a dump. The application signs in with this role, which owns the tables and has no other rights. It is also the right one to look at the data on the server:
 
 ```bash
-docker exec -it cashtrack-db psql -U cashtrack
+docker exec -it cashtrack-db psql -U cashtrack_app cashtrack
 ```
+
+The administrator of the database, `cashtrack`, has no password and can only sign in on the server itself. Only creating and deleting databases needs this role.
 
 If the preparation fails, the new version does not start. The log of the container tells why.
 
@@ -67,10 +69,10 @@ To restore a dump:
 
 ```bash
 docker stop cashtrack-backend
-docker exec cashtrack-backup sh -c "createdb restored &&
-  pg_restore --exit-on-error --dbname restored /backup/<file> &&
-  dropdb cashtrack &&
-  psql -d postgres -c 'alter database restored rename to cashtrack'"
+docker exec cashtrack-backup sh -c "createdb -U cashtrack --owner cashtrack_app restored &&
+  pg_restore --no-owner --exit-on-error --dbname restored /backup/<file> &&
+  dropdb -U cashtrack cashtrack &&
+  psql -U cashtrack -d postgres -c 'alter database restored rename to cashtrack'"
 docker start --attach cashtrack-prepare
 docker start cashtrack-backend
 ```
@@ -82,7 +84,7 @@ The current database is only dropped after the dump has been read completely. Ev
 The recovery code from the registration replaces a lost authenticator app. If that is lost as well, create a new one:
 
 ```bash
-docker exec cashtrack-db psql -U cashtrack -c "
+docker exec cashtrack-db psql -U cashtrack_app cashtrack -c "
   with created as (select gen_random_uuid()::text as code)
   update cashtrack.users set totp_recovery_code = encode(sha256(upper(replace(code, '-', ''))::bytea), 'hex')
   from created where username = '<username>' returning code"

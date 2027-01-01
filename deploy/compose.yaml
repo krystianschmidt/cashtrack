@@ -89,26 +89,26 @@ services:
     mem_limit: 256m
     logging: *logging
 
-  # Runs before every new version of the backend: creates a dump to go back to and the role of the
-  # application, which owns the tables and has no other rights. The administrator of the database
+  # Runs before every new version of the backend: creates the role of the application, which owns
+  # the tables and has no other rights, and a dump to go back to. The administrator of the database
   # gets along without a password, but can only sign in through the socket, so not from the backend.
+  # Nothing that the application has stored may run with the rights of the administrator. That is
+  # why the dumps use the role of the application, here and in "backup".
   prepare:
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-prepare
     labels:
       wud.watch: "false"
     environment:
-      PGUSER: cashtrack
-      PGOPTIONS: --client-min-messages=warning
+      PGDATABASE: cashtrack
+      PGOPTIONS: --client-min-messages=warning --search-path=pg_catalog
       APP_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       TZ: Europe/Berlin
       BACKEND_TAG: "${BACKEND_TAG}" # a new one makes this container run again
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
-        pg_dump --format=custom --exclude-table-data='*.spring_session*' \
-          --file="/backup/before-update-$$(date +%Y-%m-%d-%H%M).dump"
-        psql --quiet --set=ON_ERROR_STOP=1 <<'SQL'
+        psql --username=cashtrack --quiet --set=ON_ERROR_STOP=1 <<'SQL'
           \getenv password APP_PASSWORD
           select 'create role cashtrack_app'
             where not exists (select from pg_roles where rolname = 'cashtrack_app') \gexec
@@ -117,8 +117,11 @@ services:
           alter schema cashtrack owner to cashtrack_app;
           select format('alter table cashtrack.%I owner to cashtrack_app', tablename)
             from pg_tables where schemaname = 'cashtrack' \gexec
+          alter database cashtrack owner to cashtrack;
           alter role cashtrack password null;
         SQL
+        pg_dump --username=cashtrack_app --format=custom --exclude-table-data='*.spring_session*' \
+          --file="/backup/before-update-$$(date +%Y-%m-%d-%H%M).dump"
     depends_on:
       db:
         condition: service_healthy
@@ -150,18 +153,19 @@ services:
     labels:
       wud.watch: "false"
     environment:
-      PGUSER: cashtrack
-      PGOPTIONS: --client-min-messages=warning
+      PGUSER: cashtrack_app
+      PGDATABASE: cashtrack
+      PGOPTIONS: --client-min-messages=warning --search-path=pg_catalog
       TZ: Europe/Berlin
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         can_be_restored() {
-          dropdb --if-exists restore_test &&
-            createdb restore_test &&
-            pg_restore --exit-on-error --dbname=restore_test "$$1" &&
+          dropdb --username=cashtrack --if-exists restore_test &&
+            createdb --username=cashtrack --owner=cashtrack_app restore_test &&
+            pg_restore --no-owner --exit-on-error --dbname=restore_test "$$1" &&
             psql --quiet --output=/dev/null --dbname=restore_test --command='select from cashtrack.users' &&
-            dropdb restore_test
+            dropdb --username=cashtrack restore_test
         }
         while true; do
           rm -f /backup/*.part
