@@ -44,6 +44,7 @@ flowchart LR
 |---|---|
 | [`backend`](backend) | REST API with Java 25 and Spring Boot 4.2: Spring Security, Spring Data JDBC and Flyway |
 | [`frontend`](frontend) | Web app with Angular 22 and Ionic 9, and the Android project with Capacitor 9 |
+| [`e2e`](e2e) | End-to-end tests of the whole application with Playwright |
 | [`deploy`](deploy) | Production stack, and how a push to `main` gets to the server |
 
 The backend has one package per topic:
@@ -74,6 +75,13 @@ Run the tests:
 ```bash
 cd backend && ./mvnw verify             # needs Docker for a PostgreSQL of its own
 cd frontend && npm run lint && npm run test:ci
+```
+
+The end-to-end tests use the finished images in Chrome. They register a user, so they need an invitation code from the log or from the profile page of an administrator:
+
+```bash
+docker compose up --build --detach
+cd e2e && npm ci && INVITATION=<code> npm test
 ```
 
 Open the Android project in Android Studio:

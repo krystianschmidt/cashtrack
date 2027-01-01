@@ -3,7 +3,7 @@
 Every push to `main` goes live without any access to the server from outside. The server follows the branch `deploy` and pulls finished images.
 
 1. The [pipeline](../.github/workflows/ci.yml) tests the folder that changed, `backend` or `frontend`, and builds its image. The image tag is the last commit that changed the folder.
-2. It starts the production stack with these images and runs [`smoke-test.py`](smoke-test.py) against it.
+2. It starts the production stack with these images and runs the [end-to-end tests](../e2e) in a real browser.
 3. If that works, [`publish.sh`](publish.sh) writes [`compose.yaml`](compose.yaml) with the new image tags to the branch `deploy`.
 4. The server checks this branch every few minutes and updates the stack when it has changed.
 

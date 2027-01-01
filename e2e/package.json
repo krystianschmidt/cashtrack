@@ -1,0 +1,16 @@
+{
+  "name": "cashtrack-e2e",
+  "description": "Tests of the whole application in a real browser",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5"
+  }
+}

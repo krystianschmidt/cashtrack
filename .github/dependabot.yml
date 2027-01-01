@@ -28,6 +28,13 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: typescript
         update-types: ["version-update:semver-minor"]
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    groups:
+      e2e:
+        patterns: ["*"]
   # The images have fixed digests, so that every update is tested first. A new major version
   # needs more than a new number, for example a migration of the data of PostgreSQL.
   - package-ecosystem: docker
