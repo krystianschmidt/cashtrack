@@ -32,10 +32,11 @@ services:
       wud.watch: "false"
     environment:
       DB_URL: jdbc:postgresql://db:5432/cashtrack
+      DB_USER: cashtrack_app
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     depends_on:
-      db:
-        condition: service_healthy
+      prepare:
+        condition: service_completed_successfully
     networks:
       - internal
     read_only: true
@@ -51,11 +52,14 @@ services:
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: cashtrack-db
     restart: unless-stopped
+    labels:
+      wud.watch: "false" # Dependabot proposes the updates
     environment:
       POSTGRES_USER: cashtrack
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD} # "prepare" removes it again
     volumes:
       - ${DATA_DIR:?set DATA_DIR}/db:/var/lib/postgresql
+      - db-socket:/var/run/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cashtrack"]
       interval: 10s
@@ -76,6 +80,54 @@ services:
       - no-new-privileges:true
     mem_limit: 256m
 
+  # Runs before every new version of the backend: creates a dump to go back to and the role of the
+  # application, which owns the tables and has no other rights. The administrator of the database
+  # gets along without a password, but can only sign in through the socket, so not from the backend.
+  prepare:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    container_name: cashtrack-prepare
+    labels:
+      wud.watch: "false"
+    environment:
+      PGUSER: cashtrack
+      PGOPTIONS: --client-min-messages=warning
+      APP_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      TZ: Europe/Berlin
+      BACKEND_TAG: "${BACKEND_TAG}" # a new one makes this container run again
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        pg_dump --format=custom --exclude-table-data='*.spring_session*' \
+          --file="/backup/before-update-$$(date +%Y-%m-%d-%H%M).dump"
+        psql --quiet --set=ON_ERROR_STOP=1 <<'SQL'
+          \getenv password APP_PASSWORD
+          select 'create role cashtrack_app'
+            where not exists (select from pg_roles where rolname = 'cashtrack_app') \gexec
+          alter role cashtrack_app login password :'password';
+          create schema if not exists cashtrack;
+          alter schema cashtrack owner to cashtrack_app;
+          select format('alter table cashtrack.%I owner to cashtrack_app', tablename)
+            from pg_tables where schemaname = 'cashtrack' \gexec
+          alter role cashtrack password null;
+        SQL
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR}/backup:/backup
+      - db-socket:/var/run/postgresql
+    tmpfs:
+      - /var/lib/postgresql # keeps the image from creating an unused volume here
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE # the folder "backup" can belong to anyone
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+
   # Dumps the database at every start and every night at 02:30, and keeps two weeks of dumps.
   # The sessions are left out, because a copy of them would be as good as a password.
   # The backup of the server should pick up the folder "backup", not the live folder "db".
@@ -84,10 +136,11 @@ services:
     container_name: cashtrack-backup
     restart: unless-stopped
     stop_signal: SIGKILL # an unfinished dump is deleted at the next start
+    labels:
+      wud.watch: "false"
     environment:
-      PGHOST: db
       PGUSER: cashtrack
-      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      PGOPTIONS: --client-min-messages=warning
       TZ: Europe/Berlin
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -97,7 +150,7 @@ services:
           file=/backup/cashtrack-$$(date +%Y-%m-%d-%H%M).dump
           if pg_dump --format=custom --exclude-table-data='*.spring_session*' --file="$$file.part"; then
             mv "$$file.part" "$$file"
-            find /backup -name 'cashtrack-*.dump' -mtime +14 -delete
+            find /backup '(' -name 'cashtrack-*.dump' -o -name 'before-update-*.dump' ')' -mtime +14 -delete
           fi
           now=$$(date +%s)
           next=$$(date -d 02:30 +%s)
@@ -114,13 +167,22 @@ services:
         condition: service_healthy
     volumes:
       - ${DATA_DIR:?set DATA_DIR}/backup:/backup
+      - db-socket:/var/run/postgresql
     tmpfs:
-      - /var/lib/postgresql # keeps the image from creating an unused volume here
-    networks:
-      - internal
+      - /var/lib/postgresql
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - DAC_OVERRIDE
     security_opt:
       - no-new-privileges:true
     mem_limit: 128m
+
+volumes:
+  # The socket of the database. Whoever can reach it is its administrator.
+  db-socket:
 
 networks:
   # The network of the reverse proxy. Only the frontend is reachable from there.

@@ -41,13 +41,23 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
 
    | Variable | Default | Meaning |
    |---|---|---|
-   | `DB_PASSWORD` | required | Password of the database. It is set when the database is created, changing it here later is not enough. |
+   | `DB_PASSWORD` | required | Password of the application for the database. It takes effect with the next update of the stack. |
    | `DATA_DIR` | required | Full path of the data folder |
    | `PROXY_NETWORK` | `proxy` | Docker network of the reverse proxy |
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
 
 5. Forward the domain in the reverse proxy to `http://cashtrack-frontend:8080`. The proxy has to add the headers `X-Forwarded-For` and `X-Forwarded-Proto`, as most of them do by default. If the domain only uses HTTPS, let the proxy also send the header `Strict-Transport-Security`.
 6. As long as there are no users, the container `cashtrack-backend` writes an invitation code to its log at every start. Register the administrator with it on `/auth/register`. Administrators invite everyone else on their profile page.
+
+## Database
+
+The container `cashtrack-prepare` runs before every new version and then stops. It creates a dump and the role `cashtrack_app`. The application signs in with this role, which owns the tables and has no other rights. The administrator of the database, `cashtrack`, has no password and can only sign in on the server itself:
+
+```bash
+docker exec -it cashtrack-db psql -U cashtrack
+```
+
+If the preparation fails, the new version does not start. The log of the container tells why.
 
 ## Backup
 
@@ -61,6 +71,7 @@ docker exec cashtrack-backup sh -c "createdb restored &&
   pg_restore --exit-on-error --dbname restored /backup/<file> &&
   dropdb cashtrack &&
   psql -d postgres -c 'alter database restored rename to cashtrack'"
+docker start --attach cashtrack-prepare
 docker start cashtrack-backend
 ```
 
