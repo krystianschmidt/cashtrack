@@ -167,9 +167,11 @@ class SignInTest {
             loginFrom("198.51.100." + i, attacker, "wrong").expectStatus().isUnauthorized();
         }
 
+        for (int i = 0; i < 3; i++) {
+            loginFrom("198.51.100.100", attacker, "wrong").expectStatus().isUnauthorized();
+        }
         loginFrom("198.51.100.100", attacker, PASSWORD).expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
-        clock.advance(Duration.ofMinutes(15));
-        loginFrom("198.51.100.100", attacker, PASSWORD).expectStatus().isOk();
+        loginFrom("198.51.100.200", browsers.open(), PASSWORD).expectStatus().isOk();
     }
 
     @Test

@@ -20,29 +20,32 @@ import org.springframework.stereotype.Component;
 class FailedAttempts {
 
     private static final int LIMIT_PER_CLIENT = 10;
-    /** Higher, because others can use it up as well and lock a user out. Whoever is signed in stays so. */
+    /** From here on, {@link #LIMIT_UNDER_ATTACK} applies, because an attacker may have many addresses. */
     private static final int LIMIT_PER_USERNAME = 30;
+    /** Applies to each client and not to the username itself, so that nobody can lock its owner out. */
+    private static final int LIMIT_UNDER_ATTACK = 3;
 
     private final Counter clients;
     private final Counter usernames;
 
     FailedAttempts(Clock clock) {
-        clients = new Counter(LIMIT_PER_CLIENT, clock);
-        usernames = new Counter(LIMIT_PER_USERNAME, clock);
+        clients = new Counter(clock);
+        usernames = new Counter(clock);
     }
 
     /** @throws TooManyAttemptsException if the client has to wait */
     <T> T guard(String address, Supplier<T> attempt) {
-        return clients.guard(clientOf(address), attempt);
+        return clients.guard(clientOf(address), LIMIT_PER_CLIENT, attempt);
     }
 
     /**
-     * Also counts the attempts for a username, because an attacker may have many addresses.
+     * Allows fewer attempts if there have been many for the same username.
      *
-     * @throws TooManyAttemptsException if the client or everyone with this username has to wait
+     * @throws TooManyAttemptsException if the client has to wait
      */
     <T> T guard(String address, String username, Supplier<T> attempt) {
-        return guard(address, () -> usernames.guard(username, attempt));
+        int limit = usernames.failures(username) < LIMIT_PER_USERNAME ? LIMIT_PER_CLIENT : LIMIT_UNDER_ATTACK;
+        return clients.guard(clientOf(address), limit, () -> usernames.guard(username, Integer.MAX_VALUE, attempt));
     }
 
     /** With IPv6, one connection has a whole /64 network of addresses. */
@@ -65,7 +68,6 @@ class FailedAttempts {
         private record Attempts(int count, Instant end) {
         }
 
-        private final int limit;
         private final Clock clock;
         private final Map<String, Attempts> attemptsByKey = new LinkedHashMap<>() {
             @Override
@@ -74,14 +76,13 @@ class FailedAttempts {
             }
         };
 
-        Counter(int limit, Clock clock) {
-            this.limit = limit;
+        Counter(Clock clock) {
             this.clock = clock;
         }
 
-        <T> T guard(String key, Supplier<T> attempt) {
+        <T> T guard(String key, int limit, Supplier<T> attempt) {
             // Counted in advance, so that parallel requests cannot get around the limit
-            count(key);
+            count(key, limit);
             boolean failed = false;
             try {
                 return attempt.get();
@@ -95,16 +96,22 @@ class FailedAttempts {
             }
         }
 
-        private synchronized void count(String key) {
+        int failures(String key) {
+            return current(key, clock.instant()).count();
+        }
+
+        private synchronized void count(String key, int limit) {
             Instant now = clock.instant();
-            Attempts attempts = attemptsByKey.get(key);
-            if (attempts == null || !now.isBefore(attempts.end())) {
-                attempts = new Attempts(0, now.plus(PERIOD));
-            }
+            Attempts attempts = current(key, now);
             if (attempts.count() >= limit) {
                 throw new TooManyAttemptsException(Duration.between(now, attempts.end()));
             }
             attemptsByKey.put(key, new Attempts(attempts.count() + 1, attempts.end()));
+        }
+
+        private synchronized Attempts current(String key, Instant now) {
+            Attempts attempts = attemptsByKey.get(key);
+            return attempts != null && now.isBefore(attempts.end()) ? attempts : new Attempts(0, now.plus(PERIOD));
         }
 
         private synchronized void forgive(String key) {

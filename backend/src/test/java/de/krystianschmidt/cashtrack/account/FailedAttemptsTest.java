@@ -31,19 +31,20 @@ class FailedAttemptsTest {
     }
 
     @Test
-    void blocksAUsernameAfterThirtyFailures() {
+    void allowsFewerFailuresForAUsernameThatManyClientsTry() {
         for (int i = 0; i < 30; i++) {
-            String client = "203.0.113." + i;
-            assertThatExceptionOfType(BadCredentialsException.class).isThrownBy(
-                    () -> failedAttempts.guard(client, "jane", FailedAttemptsTest::wrongPassword));
+            failFor("jane", "198.51.100." + i, 1);
         }
 
-        assertThatExceptionOfType(TooManyAttemptsException.class).isThrownBy(
-                () -> failedAttempts.guard("203.0.113.100", "jane", () -> "done"));
-        assertThat(failedAttempts.guard("203.0.113.100", "john", () -> "done")).isEqualTo("done");
+        failFor("jane", CLIENT, 2);
+        succeedFor("jane", CLIENT);
+        failFor("jane", CLIENT, 1);
+        assertThatExceptionOfType(TooManyAttemptsException.class).isThrownBy(() -> succeedFor("jane", CLIENT));
+        failFor("john", CLIENT, 7);
+        assertBlocked(CLIENT);
 
         clock.advance(Duration.ofMinutes(15));
-        assertThat(failedAttempts.guard("203.0.113.100", "jane", () -> "done")).isEqualTo("done");
+        failFor("jane", CLIENT, 10);
     }
 
     @Test
@@ -82,12 +83,23 @@ class FailedAttemptsTest {
         }
     }
 
+    private void failFor(String username, String client, int times) {
+        for (int i = 0; i < times; i++) {
+            assertThatExceptionOfType(BadCredentialsException.class).isThrownBy(
+                    () -> failedAttempts.guard(client, username, FailedAttemptsTest::wrongPassword));
+        }
+    }
+
     private static String wrongPassword() {
         throw new BadCredentialsException("wrong");
     }
 
     private void succeed(String client) {
         assertThat(failedAttempts.guard(client, () -> "done")).isEqualTo("done");
+    }
+
+    private void succeedFor(String username, String client) {
+        assertThat(failedAttempts.guard(client, username, () -> "done")).isEqualTo("done");
     }
 
     private void assertBlocked(String client) {
