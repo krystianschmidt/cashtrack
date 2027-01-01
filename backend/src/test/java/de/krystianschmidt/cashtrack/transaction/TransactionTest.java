@@ -77,7 +77,8 @@ class TransactionTest {
         UUID otherCategory = createCategory(other);
 
         other.get().uri("/transactions?month=2026-12").exchange().expectBody().json("[]");
-        other.delete().uri("/transactions/{id}", id).exchange().expectStatus().isNotFound();
+        other.delete().uri("/transactions/{id}", id).exchange().expectStatus().isNotFound()
+                .expectBody().jsonPath("$.detail").isEqualTo("This transaction does not exist any more.");
         other.put().uri("/transactions/{id}", id)
                 .body(new TransactionRequest(otherCategory, LocalDate.EPOCH, BigDecimal.ONE, ""))
                 .exchange().expectStatus().isNotFound();

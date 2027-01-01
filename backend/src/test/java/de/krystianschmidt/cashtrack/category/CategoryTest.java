@@ -96,7 +96,8 @@ class CategoryTest {
 
         other.get().uri("/categories").exchange().expectBody().json("[]");
         other.put().uri("/categories/{id}", id).body(FOOD).exchange().expectStatus().isNotFound();
-        other.delete().uri("/categories/{id}", id).exchange().expectStatus().isNotFound();
+        other.delete().uri("/categories/{id}", id).exchange().expectStatus().isNotFound()
+                .expectBody().jsonPath("$.detail").isEqualTo("This category does not exist any more.");
         browser.get().uri("/categories").exchange().expectBody().jsonPath("$[0].name").isEqualTo("Food");
     }
 

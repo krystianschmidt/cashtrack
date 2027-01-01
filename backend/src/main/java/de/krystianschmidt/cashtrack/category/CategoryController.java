@@ -64,7 +64,7 @@ class CategoryController {
     CategoryResponse update(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id,
             @Valid @RequestBody CategoryRequest body) {
         if (categories.findByIdAndUserId(id, user.id()).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            throw notFound();
         }
         return CategoryResponse.of(categories.save(body.toCategory(id, user.id())));
     }
@@ -74,10 +74,14 @@ class CategoryController {
     void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         try {
             if (categories.deleteByIdAndUserId(id, user.id()) == 0) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+                throw notFound();
             }
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This category still has transactions.", e);
         }
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This category does not exist any more.");
     }
 }

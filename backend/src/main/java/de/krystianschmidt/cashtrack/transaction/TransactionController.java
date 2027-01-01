@@ -87,7 +87,7 @@ class TransactionController {
     TransactionResponse update(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id,
             @Valid @RequestBody TransactionRequest body) {
         if (!transactions.existsByIdAndUserId(id, user.id())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            throw notFound();
         }
         return save(id, user, body);
     }
@@ -96,7 +96,7 @@ class TransactionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         if (transactions.deleteByIdAndUserId(id, user.id()) == 0) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            throw notFound();
         }
     }
 
@@ -107,5 +107,9 @@ class TransactionController {
         Transaction transaction = transactions.save(new Transaction(
                 id, user.id(), category.id(), body.date(), body.amount(), body.description().strip()));
         return TransactionResponse.of(transaction, category);
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This transaction does not exist any more.");
     }
 }
