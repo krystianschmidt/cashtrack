@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
@@ -204,6 +205,23 @@ class SignInTest {
 
         assertStep(browser, Step.PASSWORD);
         assertNoAccess(browser);
+    }
+
+    @Test
+    void otherCookiesCountAsSignedOut() {
+        for (String cookie : List.of("AAAA", "no session", "a".repeat(5000))) {
+            browsers.open().get().uri("/auth/session").cookie("SESSION", cookie).exchange()
+                    .expectStatus().isOk()
+                    .expectBody().jsonPath("$.step").isEqualTo("PASSWORD");
+        }
+    }
+
+    @Test
+    void acceptsOnlyJson() {
+        for (MediaType type : List.of(MediaType.APPLICATION_FORM_URLENCODED, MediaType.MULTIPART_FORM_DATA)) {
+            browsers.open().post().uri("/auth/login").header(HttpHeaders.CONTENT_TYPE, type.toString()).body("")
+                    .exchange().expectStatus().isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        }
     }
 
     @Test

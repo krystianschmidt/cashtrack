@@ -27,6 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 class AuthController {
 
+    /** The + at the end keeps the pattern from going back step by step, which fails for very long texts. */
+    private static final String USERNAME = "[a-z0-9]+([._-][a-z0-9]+)*+";
+
     private final Accounts accounts;
     private final UserRepository users;
     private final SignIn signIn;
@@ -41,7 +44,7 @@ class AuthController {
 
     record RegisterRequest(
             @NotBlank String invitation,
-            @NotNull @Size(max = 20) @Pattern(regexp = "[a-z0-9]+([._-][a-z0-9]+)*") String username,
+            @NotNull @Size(max = 20) @Pattern(regexp = USERNAME) String username,
             @NotBlank @Size(max = 50) String name,
             @NotNull @Size(min = 12) String password) {
 

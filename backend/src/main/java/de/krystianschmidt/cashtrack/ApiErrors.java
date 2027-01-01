@@ -33,7 +33,8 @@ class ApiErrors extends ResponseEntityExceptionHandler {
     /** Such as control characters or the year 999999999. */
     @ExceptionHandler({DataIntegrityViolationException.class, ConversionFailedException.class})
     ProblemDetail handleImpossibleValues(RuntimeException exception) {
-        logger.warn("The database does not accept a value", exception);
+        // Without the stack trace, because this is no fault of the application
+        logger.warn("The database does not accept a value: " + exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "This value cannot be stored.");
     }
 

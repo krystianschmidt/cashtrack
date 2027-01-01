@@ -116,6 +116,16 @@ class InvitationTest {
                 .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail).startsWith(field));
     }
 
+    @Test
+    void rejectsVeryLongUsernames() {
+        Map<String, String> registration = registration(invitations.create(false).code(), "a" + ".a".repeat(50_000));
+
+        browsers.open().post().uri("/auth/register").body(registration).exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.detail").value(String.class, detail -> assertThat(detail)
+                        .startsWith("username").hasSizeLessThan(200));
+    }
+
     private static List<String> codesIn(CapturedOutput log) {
         return Pattern.compile("invitation code (\\S+)").matcher(log).results().map(match -> match.group(1)).toList();
     }
