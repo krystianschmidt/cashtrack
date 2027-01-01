@@ -35,6 +35,9 @@ updates:
     groups:
       e2e:
         patterns: ["*"]
+    ignore:
+      - dependency-name: "@types/node" # belongs to the version of Node.js
+        update-types: ["version-update:semver-major"]
   # The images have fixed digests, so that every update is tested first. A new major version
   # needs more than a new number, for example a migration of the data of PostgreSQL.
   - package-ecosystem: docker
