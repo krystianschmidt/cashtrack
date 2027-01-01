@@ -56,7 +56,7 @@ class AuthController {
         }
     }
 
-    record LoginRequest(@NotNull String username, @NotNull String password) {
+    record LoginRequest(@NotNull @Size(max = 20) String username, @NotNull String password) {
 
         LoginRequest {
             username = User.normalizeUsername(username);
@@ -91,7 +91,7 @@ class AuthController {
     @PostMapping("/login")
     SessionResponse login(@Valid @RequestBody LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
-        User user = failedAttempts.guard(request.getRemoteAddr(),
+        User user = failedAttempts.guard(request.getRemoteAddr(), body.username(),
                 () -> accounts.checkPassword(body.username(), body.password()));
         signIn.passwordAccepted(user, request, response);
         return SessionResponse.secondStep(user, null);

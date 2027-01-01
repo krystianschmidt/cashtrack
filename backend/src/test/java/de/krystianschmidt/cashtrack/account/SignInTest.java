@@ -160,6 +160,19 @@ class SignInTest {
     }
 
     @Test
+    void slowsDownGuessingFromManyAddresses() {
+        browsers.register(browsers.open(), username);
+        RestTestClient attacker = browsers.open();
+        for (int i = 0; i < 30; i++) {
+            loginFrom("198.51.100." + i, attacker, "wrong").expectStatus().isUnauthorized();
+        }
+
+        loginFrom("198.51.100.100", attacker, PASSWORD).expectStatus().isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        clock.advance(Duration.ofMinutes(15));
+        loginFrom("198.51.100.100", attacker, PASSWORD).expectStatus().isOk();
+    }
+
+    @Test
     void changesNeedTheCsrfToken() {
         RestTestClient browser = browsers.signedIn();
 
@@ -213,6 +226,11 @@ class SignInTest {
 
     private static ResponseSpec login(RestTestClient browser, String username, String password) {
         return browser.post().uri("/auth/login").body(Map.of("username", username, "password", password)).exchange();
+    }
+
+    private ResponseSpec loginFrom(String address, RestTestClient browser, String password) {
+        return browser.post().uri("/auth/login").header("X-Forwarded-For", address)
+                .body(Map.of("username", username, "password", password)).exchange();
     }
 
     private static ResponseSpec code(RestTestClient browser, String code) {

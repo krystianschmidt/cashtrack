@@ -31,6 +31,22 @@ class FailedAttemptsTest {
     }
 
     @Test
+    void blocksAUsernameAfterThirtyFailures() {
+        for (int i = 0; i < 30; i++) {
+            String client = "203.0.113." + i;
+            assertThatExceptionOfType(BadCredentialsException.class).isThrownBy(
+                    () -> failedAttempts.guard(client, "jane", FailedAttemptsTest::wrongPassword));
+        }
+
+        assertThatExceptionOfType(TooManyAttemptsException.class).isThrownBy(
+                () -> failedAttempts.guard("203.0.113.100", "jane", () -> "done"));
+        assertThat(failedAttempts.guard("203.0.113.100", "john", () -> "done")).isEqualTo("done");
+
+        clock.advance(Duration.ofMinutes(15));
+        assertThat(failedAttempts.guard("203.0.113.100", "jane", () -> "done")).isEqualTo("done");
+    }
+
+    @Test
     void doesNotCountOtherErrors() {
         for (int i = 0; i < 20; i++) {
             assertThatExceptionOfType(IllegalStateException.class).isThrownBy(
@@ -62,10 +78,12 @@ class FailedAttemptsTest {
     private void fail(String client, int times) {
         for (int i = 0; i < times; i++) {
             assertThatExceptionOfType(BadCredentialsException.class).isThrownBy(
-                    () -> failedAttempts.guard(client, () -> {
-                        throw new BadCredentialsException("wrong");
-                    }));
+                    () -> failedAttempts.guard(client, FailedAttemptsTest::wrongPassword));
         }
+    }
+
+    private static String wrongPassword() {
+        throw new BadCredentialsException("wrong");
     }
 
     private void succeed(String client) {
