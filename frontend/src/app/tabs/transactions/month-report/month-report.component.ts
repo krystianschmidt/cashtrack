@@ -1,4 +1,4 @@
-import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, viewChild } from '@angular/core';
 import {
   IonButton,
@@ -16,6 +16,7 @@ import {
 
 import { CategoryReport, Report } from '../../../models/report';
 import { FinanceService } from '../../../services/finance.service';
+import { LoadingComponent } from '../../../shared/loading/loading.component';
 import { TEXTS } from '../../../texts/texts';
 
 /** A button that opens the report for the selected month. */
@@ -23,7 +24,6 @@ import { TEXTS } from '../../../texts/texts';
   selector: 'app-month-report',
   templateUrl: './month-report.component.html',
   imports: [
-    AsyncPipe,
     CurrencyPipe,
     DatePipe,
     IonButton,
@@ -37,6 +37,7 @@ import { TEXTS } from '../../../texts/texts';
     IonModal,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
   ],
 })
 export class MonthReportComponent {

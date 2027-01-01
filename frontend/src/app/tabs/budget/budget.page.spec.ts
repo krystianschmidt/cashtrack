@@ -1,31 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
 
+import { fakeFinance } from '../../../testing/fake-finance';
 import { GROCERIES, REPORT, SALARY } from '../../../testing/samples';
 import { Report } from '../../models/report';
 import { FinanceService } from '../../services/finance.service';
 import { BudgetPage } from './budget.page';
 
 describe('BudgetPage', () => {
-  const finance = {
-    categories$: of([GROCERIES, SALARY]),
-    month$: new BehaviorSubject('2026-01'),
-    report$: new BehaviorSubject<Report | null>(REPORT),
-    updateCategory: vi.fn(),
-  };
+  let finance: ReturnType<typeof fakeFinance>;
   let component: BudgetPage;
   let fixture: ComponentFixture<BudgetPage>;
 
   beforeEach(async () => {
-    vi.resetAllMocks();
+    finance = fakeFinance();
     TestBed.configureTestingModule({ providers: [{ provide: FinanceService, useValue: finance }] });
     fixture = TestBed.createComponent(BudgetPage);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
-  async function show(report: Report | null): Promise<HTMLElement> {
-    finance.report$.next(report);
+  async function show(report: Report | undefined): Promise<HTMLElement> {
+    finance.report.set(report);
     await fixture.whenStable();
     return fixture.nativeElement;
   }
@@ -39,7 +34,7 @@ describe('BudgetPage', () => {
   it('should say that there are none, but only when it is known', async () => {
     const [, salary] = REPORT.categories;
     expect((await show({ ...REPORT, categories: [salary] })).textContent).toContain('There are no budgets yet.');
-    expect((await show(null)).textContent).not.toContain('There are no budgets yet.');
+    expect((await show(undefined)).textContent).not.toContain('There are no budgets yet.');
   });
 
   it('should start with the current budget of the category', () => {

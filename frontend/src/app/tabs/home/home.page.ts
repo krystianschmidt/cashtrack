@@ -1,8 +1,20 @@
-import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { IonCol, IonContent, IonGrid, IonHeader, IonIcon, IonRow, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  IonCol,
+  IonContent,
+  IonGrid,
+  IonHeader,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  IonRow,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 
 import { FinanceService } from '../../services/finance.service';
+import { LoadingComponent } from '../../shared/loading/loading.component';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
 import { TransactionListComponent } from '../../shared/transaction-list/transaction-list.component';
 import { TEXTS } from '../../texts/texts';
@@ -12,16 +24,18 @@ import { TEXTS } from '../../texts/texts';
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
   imports: [
-    AsyncPipe,
     CurrencyPipe,
     IonCol,
     IonContent,
     IonGrid,
     IonHeader,
     IonIcon,
+    IonRefresher,
+    IonRefresherContent,
     IonRow,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
     SelectMonthComponent,
     TransactionListComponent,
   ],

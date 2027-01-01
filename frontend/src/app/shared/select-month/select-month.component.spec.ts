@@ -26,10 +26,10 @@ describe('SelectMonthComponent', () => {
   });
 
   it('should also offer the selected month if it is another one', async () => {
-    finance.month$.next(addMonths(thisMonth, 2));
+    finance.month.set(addMonths(thisMonth, 2));
     expect((await options()).slice(0, 2)).toEqual([addMonths(thisMonth, 2), thisMonth]);
 
-    finance.month$.next('2020-05');
+    finance.month.set('2020-05');
     expect((await options())[24]).toBe('2020-05');
   });
 
@@ -37,13 +37,13 @@ describe('SelectMonthComponent', () => {
     await fixture.whenStable();
     const select: HTMLElement = fixture.nativeElement.querySelector('ion-select');
     select.dispatchEvent(new CustomEvent('ionChange', { detail: { value: '2026-05' } }));
-    expect(finance.month$.value).toBe('2026-05');
+    expect(finance.month()).toBe('2026-05');
 
     const [previous, next] = fixture.nativeElement.querySelectorAll('ion-button');
     previous.click();
     previous.click();
-    expect(finance.month$.value).toBe('2026-03');
+    expect(finance.month()).toBe('2026-03');
     next.click();
-    expect(finance.month$.value).toBe('2026-04');
+    expect(finance.month()).toBe('2026-04');
   });
 });

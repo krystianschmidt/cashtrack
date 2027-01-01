@@ -53,7 +53,7 @@
           <ion-select [label]="texts.filter.category" interface="popover" [ngModel]="draft().category"
                       (ngModelChange)="change({ category: $event })">
             <ion-select-option [value]="null">{{ texts.filter.all }}</ion-select-option>
-            @for (category of finance.categories$ | async; track category.id) {
+            @for (category of finance.categories(); track category.id) {
               <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
             }
           </ion-select>

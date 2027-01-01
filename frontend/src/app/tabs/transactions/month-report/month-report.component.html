@@ -1,4 +1,4 @@
-<ion-button (click)="modal().present()">{{ texts.report.open }}</ion-button>
+<ion-button [disabled]="!finance.report()" (click)="modal().present()">{{ texts.report.open }}</ion-button>
 
 <ion-modal>
   <ng-template>
@@ -9,12 +9,13 @@
             <ion-icon slot="icon-only" name="chevron-back-outline" />
           </ion-button>
         </ion-buttons>
-        <ion-title class="ion-text-center">{{ texts.report.title((finance.month$ | async | date: 'MMMM y')!) }}</ion-title>
+        <ion-title class="ion-text-center">{{ texts.report.title((finance.month() | date: 'MMMM y')!) }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
-      @if (finance.report$ | async; as report) {
+      <app-loading />
+      @if (finance.report(); as report) {
         <ion-list lines="none">
           <ion-item>
             <ion-label>

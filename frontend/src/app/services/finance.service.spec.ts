@@ -1,98 +1,149 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { EXPENSE, GROCERIES, INCOME, REPORT } from '../../testing/samples';
+import { Session } from '../models/session';
+import { AuthenticationService } from './authentication.service';
 import { addMonths, FinanceService, toIsoDate } from './finance.service';
 
 describe('FinanceService', () => {
+  const { category, date, amount, description } = EXPENSE;
+  const expense = { categoryId: category.id, date, amount, description };
   let finance: FinanceService;
   let api: HttpTestingController;
 
   beforeEach(() => {
     finance = TestBed.inject(FinanceService);
     api = TestBed.inject(HttpTestingController);
-    finance.month$.next('2026-01');
   });
 
-  afterEach(() => api.verify());
-
-  it('should load the transactions of the selected month', () => {
-    const received: unknown[] = [];
-    finance.transactions$.subscribe(transactions => received.push(transactions));
-
-    api.expectOne('/api/transactions?month=2026-01').flush([EXPENSE]);
-    finance.month$.next('2026-02');
-    api.expectOne('/api/transactions?month=2026-02').flush([INCOME]);
-
-    expect(received).toEqual([[EXPENSE], [INCOME]]);
+  afterEach(() => {
+    vi.restoreAllMocks();
+    api.verify();
   });
 
-  it('should load the data on display again after a change', async () => {
-    const received: unknown[] = [];
-    finance.report$.subscribe(report => received.push(report));
-    api.expectOne('/api/reports/2026-01').flush(null);
+  function signIn(username: string) {
+    const session: Session = { step: 'DONE', user: { username, name: username, admin: false } };
+    TestBed.inject(AuthenticationService).session.set(session);
+  }
 
-    const { category, date, amount, description } = EXPENSE;
-    const change = finance.createTransaction({ categoryId: category.id, date, amount, description });
-    api.expectOne({ method: 'POST', url: '/api/transactions' }).flush(EXPENSE);
+  /** The requests that have been sent by now and still wait for an answer. */
+  function requests() {
+    TestBed.tick();
+    return api.match(() => true);
+  }
+
+  async function answer(answers: Record<string, unknown> = {}) {
+    for (const waiting of requests()) {
+      waiting.flush(answers[waiting.request.url] ?? null);
+    }
+    await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  /** Signs in and shows January. */
+  async function start() {
+    signIn('jane');
+    finance.month.set('2026-01');
+    await answer({ '/api/reports/2026-01': REPORT });
+  }
+
+  it('should load the data of the user for the selected month', async () => {
+    expect(requests()).toEqual([]);
+
+    signIn('jane');
+    finance.month.set('2026-01');
+    TestBed.tick();
+    expect(finance.isLoading()).toBe(true);
+    expect(finance.transactions()).toBeUndefined();
+
+    await answer({
+      '/api/categories': [GROCERIES],
+      '/api/transactions?month=2026-01': [EXPENSE, INCOME],
+      '/api/reports/2026-01': REPORT,
+    });
+    expect(finance.isLoading()).toBe(false);
+    expect(finance.categories()).toEqual([GROCERIES]);
+    expect(finance.transactions()).toEqual([EXPENSE, INCOME]);
+    expect(finance.report()).toEqual(REPORT);
+  });
+
+  it('should keep the data on display until the new one has arrived', async () => {
+    await start();
+    expect(finance.report()).toEqual(REPORT);
+    finance.month.set('2026-02');
+    TestBed.tick();
+    expect(finance.isLoading()).toBe(true);
+    expect(finance.report()).toEqual(REPORT);
+
+    const empty = { ...REPORT, categories: [] };
+    await answer({ '/api/reports/2026-02': empty });
+    expect(finance.report()).toEqual(empty);
+  });
+
+  it('should drop the data after a failed request and load it again on demand', async () => {
+    await start();
+    expect(finance.report()).toEqual(REPORT);
+    finance.month.set('2026-02');
+    for (const waiting of requests()) {
+      waiting.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    }
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(finance.hasFailed()).toBe(true);
+    expect(finance.report()).toBeUndefined();
+
+    finance.reload();
+    TestBed.tick();
+    expect(finance.hasFailed()).toBe(false);
+    await answer({ '/api/reports/2026-02': REPORT });
+    expect(finance.report()).toEqual(REPORT);
+  });
+
+  it('should never show the data of the previous user', async () => {
+    await start();
+    expect(finance.report()).toEqual(REPORT);
+
+    TestBed.inject(AuthenticationService).session.set({ step: 'PASSWORD' });
+    signIn('john');
+    expect(finance.report()).toBeUndefined();
+    expect(finance.month()).toBe(toIsoDate(new Date()).slice(0, 7));
+    await answer();
+  });
+
+  it('should load again after a change and not wait for older answers', async () => {
+    await start();
+    finance.month.set('2026-02');
+    const older = requests();
+
+    const change = finance.createCategory({ name: 'Fuel', icon: 'car', color: '#FF5733', budget: null });
+    api.expectOne({ method: 'POST', url: '/api/categories' }).flush(null);
     await change;
-    api.expectOne('/api/reports/2026-01').flush(REPORT);
-
-    expect(received).toEqual([null, REPORT]);
+    expect(requests().length).toBe(3);
+    expect(older.every(request => request.cancelled)).toBe(true);
+    expect(finance.month()).toBe('2026-02');
   });
 
   it('should show the month of a saved transaction', async () => {
-    finance.transactions$.subscribe();
-    api.expectOne('/api/transactions?month=2026-01').flush([]);
-
-    const { category, date, amount, description } = { ...EXPENSE, date: '2025-11-30' };
-    const change = finance.updateTransaction('t1', { categoryId: category.id, date, amount, description });
-    api.expectOne({ method: 'PUT', url: '/api/transactions/t1' }).flush(EXPENSE);
+    await start();
+    const change = finance.updateTransaction('t1', { ...expense, date: '2025-11-30' });
+    api.expectOne({ method: 'PUT', url: '/api/transactions/t1' }).flush(null);
     await change;
 
-    expect(finance.month$.value).toBe('2025-11');
-    api.expectOne('/api/transactions?month=2025-11').flush([]);
+    expect(finance.month()).toBe('2025-11');
+    await answer({ '/api/transactions?month=2025-11': [EXPENSE] });
+    expect(finance.transactions()).toEqual([EXPENSE]);
   });
 
-  it('should stay in the month after other changes', async () => {
-    const change = finance.deleteTransaction('t1');
-    finance.month$.next('2026-02');
-    api.expectOne({ method: 'DELETE', url: '/api/transactions/t1' }).flush(null);
-    await change;
+  it('should load again when the app comes back or has a connection again', async () => {
+    await start();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(requests().length).toBe(3);
+    window.dispatchEvent(new Event('online'));
+    expect(requests().length).toBe(3);
 
-    expect(finance.month$.value).toBe('2026-02');
-  });
-
-  it('should drop the data after a failed request and load it with the next one', () => {
-    const received: unknown[] = [];
-    finance.report$.subscribe(report => received.push(report));
-
-    api.expectOne('/api/reports/2026-01').flush(REPORT);
-    finance.month$.next('2026-02');
-    api.expectOne('/api/reports/2026-02').flush(null, { status: 500, statusText: 'Internal Server Error' });
-    finance.month$.next('2026-01');
-    api.expectOne('/api/reports/2026-01').flush(REPORT);
-
-    expect(received).toEqual([REPORT, null, REPORT]);
-  });
-
-  it('should ask only once for data that several pages show', () => {
-    finance.categories$.subscribe();
-    finance.categories$.subscribe();
-
-    api.expectOne('/api/categories').flush([GROCERIES]);
-  });
-
-  it('should not keep data that is no longer on display, because the next user may be another one', () => {
-    const display = finance.categories$.subscribe();
-    api.expectOne('/api/categories').flush([GROCERIES]);
-    display.unsubscribe();
-
-    let received: unknown;
-    finance.categories$.subscribe(categories => (received = categories));
-
-    expect(received).toBeUndefined();
-    api.expectOne('/api/categories').flush([]);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(requests()).toEqual([]);
   });
 });
 

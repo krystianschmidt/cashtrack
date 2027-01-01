@@ -20,8 +20,8 @@ interface TransactionGroup {
   imports: [DatePipe, IonItemDivider, IonItemGroup, IonLabel, IonList, IonText, TransactionCardComponent],
 })
 export class TransactionListComponent {
-  /** The newest first, as they come from the API. Null as long as they are unknown. */
-  readonly transactions = input<Transaction[] | null>(null);
+  /** The newest first, as they come from the API. Undefined as long as they are unknown. */
+  readonly transactions = input<Transaction[]>();
   readonly filter = input(NO_FILTER);
   readonly texts = inject(TEXTS);
 

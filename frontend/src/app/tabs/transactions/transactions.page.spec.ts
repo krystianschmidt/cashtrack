@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
 
-import { EXPENSE, INCOME, REPORT } from '../../../testing/samples';
+import { fakeFinance } from '../../../testing/fake-finance';
+import { INCOME } from '../../../testing/samples';
 import { NO_FILTER } from '../../models/filter';
 import { FinanceService } from '../../services/finance.service';
 import { TransactionsPage } from './transactions.page';
@@ -11,13 +11,7 @@ describe('TransactionsPage', () => {
   let fixture: ComponentFixture<TransactionsPage>;
 
   beforeEach(async () => {
-    const finance = {
-      categories$: of([EXPENSE.category, INCOME.category]),
-      month$: new BehaviorSubject('2026-01'),
-      report$: of(REPORT),
-      transactions$: of([EXPENSE, INCOME]),
-    };
-    TestBed.configureTestingModule({ providers: [{ provide: FinanceService, useValue: finance }] });
+    TestBed.configureTestingModule({ providers: [{ provide: FinanceService, useValue: fakeFinance() }] });
     fixture = TestBed.createComponent(TransactionsPage);
     component = fixture.componentInstance;
     await fixture.whenStable();

@@ -10,7 +10,7 @@ const invitation = process.env.INVITATION ?? '';
 const username = `jane-${randomUUID().slice(0, 8)}`;
 const password = randomUUID();
 
-test('a new user registers, keeps track of money and signs in again', async ({ page }) => {
+test('a new user registers, keeps track of money and signs in again', async ({ page, browserErrors }) => {
   const home = page.locator('app-home'); // other tabs show the same transactions
   let key = '';
 
@@ -89,6 +89,22 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Log in' }).click();
     await page.getByLabel('6-digit code of the app').fill(oneTimePassword(key, 'next'));
     await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(home.getByText('Cashback')).toBeVisible();
+  });
+
+  await test.step('try again after an error', async () => {
+    await page.route('/api/**', route => route.abort());
+    await home.getByRole('button', { name: 'Previous month' }).click();
+    await expect(home.getByText('Your data could not be loaded.')).toBeVisible();
+    await expect(home.getByText('Cashback')).toBeHidden();
+    for (const error of browserErrors.splice(0)) {
+      expect(error).toContain('Failed to load resource');
+    }
+
+    await page.unroute('/api/**');
+    await home.getByRole('button', { name: 'Try again' }).click();
+    await expect(home.getByText('No transactions in this month.')).toBeVisible();
+    await home.getByRole('button', { name: 'Next month' }).click();
     await expect(home.getByText('Cashback')).toBeVisible();
   });
 

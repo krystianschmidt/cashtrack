@@ -1,0 +1,11 @@
+@if (finance.isLoading()) {
+  <ion-progress-bar type="indeterminate" />
+} @else if (finance.hasFailed()) {
+  <div class="ion-padding ion-text-center" role="alert">
+    <p>{{ texts.errors.notLoaded }}</p>
+    <ion-button fill="outline" color="dark" (click)="finance.reload()">{{ texts.actions.tryAgain }}</ion-button>
+  </div>
+}
+<div [class.outdated]="finance.isLoading()">
+  <ng-content />
+</div>

@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
   IonButton,
@@ -7,6 +6,8 @@ import {
   IonGrid,
   IonHeader,
   IonIcon,
+  IonRefresher,
+  IonRefresherContent,
   IonRow,
   IonTitle,
   IonToolbar,
@@ -14,6 +15,7 @@ import {
 
 import { NO_FILTER } from '../../models/filter';
 import { FinanceService } from '../../services/finance.service';
+import { LoadingComponent } from '../../shared/loading/loading.component';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
 import { TransactionListComponent } from '../../shared/transaction-list/transaction-list.component';
 import { TEXTS } from '../../texts/texts';
@@ -24,16 +26,18 @@ import { TransactionFilterComponent } from './transaction-filter/transaction-fil
   selector: 'app-transactions',
   templateUrl: './transactions.page.html',
   imports: [
-    AsyncPipe,
     IonButton,
     IonCol,
     IonContent,
     IonGrid,
     IonHeader,
     IonIcon,
+    IonRefresher,
+    IonRefresherContent,
     IonRow,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
     MonthReportComponent,
     SelectMonthComponent,
     TransactionFilterComponent,

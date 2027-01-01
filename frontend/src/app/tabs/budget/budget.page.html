@@ -15,23 +15,28 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="finance.reload(); $event.target.complete()">
+    <ion-refresher-content />
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">{{ texts.tabs.budget }}</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  @if (budgets$ | async; as budgets) {
-    @for (budget of budgets; track budget.category.id) {
-      <app-budget-card [budget]="budget" />
-    } @empty {
-      <p class="ion-padding ion-text-center">
-        <ion-text color="medium">{{ texts.budget.none }}</ion-text>
-      </p>
+  <app-loading>
+    @if (budgets(); as budgets) {
+      @for (budget of budgets; track budget.category.id) {
+        <app-budget-card [budget]="budget" />
+      } @empty {
+        <p class="ion-padding ion-text-center">
+          <ion-text color="medium">{{ texts.budget.none }}</ion-text>
+        </p>
+      }
+      <ion-button expand="block" class="ion-margin" (click)="modal().present()">{{ texts.budget.set }}</ion-button>
     }
-  }
-
-  <ion-button expand="block" class="ion-margin" (click)="modal().present()">{{ texts.budget.set }}</ion-button>
+  </app-loading>
 
   <ion-modal (didDismiss)="reset()">
     <ng-template>
@@ -52,9 +57,9 @@
         <form #form="ngForm" id="budget-form" (ngSubmit)="save()">
           <ion-item>
             <ion-select [label]="texts.transaction.category" labelPlacement="stacked" name="category" [(ngModel)]="category"
-                        [placeholder]="texts.transaction.selectCategory"
+                        [placeholder]="texts.transaction.selectCategory" compareWith="id"
                         [okText]="texts.actions.ok" [cancelText]="texts.actions.cancel" required>
-              @for (category of finance.categories$ | async; track category.id) {
+              @for (category of finance.categories(); track category.id) {
                 <ion-select-option [value]="category">{{ category.name }}</ion-select-option>
               }
             </ion-select>

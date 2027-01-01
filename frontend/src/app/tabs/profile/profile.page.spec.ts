@@ -2,13 +2,16 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertController, IonRouterOutlet, NavController } from '@ionic/angular';
 
+import { fakeFinance } from '../../../testing/fake-finance';
 import { AuthenticationService } from '../../services/authentication.service';
 import { DialogService } from '../../services/dialog.service';
+import { FinanceService } from '../../services/finance.service';
 import { ProfilePage } from './profile.page';
 
 describe('ProfilePage', () => {
   const alerts = { create: vi.fn() };
   const dialogs = { confirm: vi.fn() };
+  const finance = fakeFinance();
   const navigation = { navigateRoot: vi.fn() };
   let component: ProfilePage;
   let fixture: ComponentFixture<ProfilePage>;
@@ -21,6 +24,7 @@ describe('ProfilePage', () => {
       providers: [
         { provide: AlertController, useValue: alerts },
         { provide: DialogService, useValue: dialogs },
+        { provide: FinanceService, useValue: finance },
         { provide: IonRouterOutlet, useValue: {} },
         { provide: NavController, useValue: navigation },
       ],
@@ -63,9 +67,8 @@ describe('ProfilePage', () => {
   it('should save all transactions in a file', async () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:transactions');
     const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue();
-    const exporting = component.export();
-    api.expectOne('/api/transactions/export').flush(new Blob(['Date,Category,Amount,Description']));
-    await exporting;
+    finance.exportTransactions.mockResolvedValue(new Blob(['Date,Category,Amount,Description']));
+    await component.export();
 
     expect(save).toHaveBeenCalledOnce();
     const link = save.mock.contexts[0] as HTMLAnchorElement;

@@ -17,12 +17,14 @@ export const en = {
     remove: 'Remove',
     reset: 'Reset',
     save: 'Save',
+    tryAgain: 'Try again',
     yes: 'Yes',
   },
 
   errors: {
     signedOut: 'Please log in again.',
     noAnswer: 'The server does not answer properly. Please try again later.',
+    notLoaded: 'Your data could not be loaded.',
   },
 
   amount: {

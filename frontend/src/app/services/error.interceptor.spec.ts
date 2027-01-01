@@ -1,10 +1,17 @@
-import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpContext,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ModalController, NavController, ToastController } from '@ionic/angular';
 
 import { en } from '../texts/en';
-import { errorInterceptor, errorMessage } from './error.interceptor';
+import { AuthenticationService } from './authentication.service';
+import { ERROR_IS_VISIBLE, errorInterceptor, errorMessage } from './error.interceptor';
 
 describe('errorInterceptor', () => {
   const unauthorized = { status: 401, statusText: 'Unauthorized' };
@@ -47,12 +54,28 @@ describe('errorInterceptor', () => {
   it('should close the dialogs and open the login when the session has ended', async () => {
     modals.getTop.mockResolvedValueOnce({}).mockResolvedValueOnce(undefined);
     modals.dismiss.mockResolvedValue(true);
-    http.get('/api/categories').subscribe({ error: () => {} });
-    api.expectOne('/api/categories').flush(null, unauthorized);
+    TestBed.inject(AuthenticationService).session.set({ step: 'DONE' });
+    for (const url of ['/api/categories', '/api/transactions']) {
+      http.get(url).subscribe({ error: () => {} });
+    }
+    for (const request of api.match(() => true)) {
+      request.flush(null, unauthorized);
+    }
     await vi.waitFor(() => api.expectOne('/api/auth/session').flush({ step: 'PASSWORD' }));
     await vi.waitFor(() => expect(navigation.navigateRoot).toHaveBeenCalledExactlyOnceWith('/auth/login'));
 
     expect(modals.dismiss).toHaveBeenCalledTimes(1);
+    expect(toasts.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('should be quiet if the page shows the error', () => {
+    const failed = vi.fn();
+    const context = new HttpContext().set(ERROR_IS_VISIBLE, true);
+    http.get('/api/categories', { context }).subscribe({ error: failed });
+    api.expectOne('/api/categories').flush(null, { status: 502, statusText: 'Bad Gateway' });
+
+    expect(failed).toHaveBeenCalled();
+    expect(toasts.create).not.toHaveBeenCalled();
   });
 
   it('should leave the errors of the sign-in to its pages', () => {

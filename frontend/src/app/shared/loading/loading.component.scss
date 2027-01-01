@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+/* Both changes wait a moment, because the server usually answers at once */
+ion-progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 4px;
+  margin-bottom: -4px;
+  animation: appear 0s .3s both;
+}
+
+.outdated {
+  opacity: .4;
+  transition: opacity .2s .3s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

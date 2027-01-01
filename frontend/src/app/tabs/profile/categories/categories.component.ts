@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import {
   IonButton,
@@ -19,6 +18,7 @@ import {
 
 import { Category } from '../../../models/category';
 import { FinanceService } from '../../../services/finance.service';
+import { LoadingComponent } from '../../../shared/loading/loading.component';
 import { TEXTS } from '../../../texts/texts';
 import { EditCategoryComponent } from './edit-category/edit-category.component';
 
@@ -26,7 +26,6 @@ import { EditCategoryComponent } from './edit-category/edit-category.component';
   selector: 'app-categories',
   templateUrl: './categories.component.html',
   imports: [
-    AsyncPipe,
     IonButton,
     IonButtons,
     IonContent,
@@ -40,6 +39,7 @@ import { EditCategoryComponent } from './edit-category/edit-category.component';
     IonText,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
   ],
 })
 export class CategoriesComponent {

@@ -18,12 +18,14 @@ export const de: Texts = {
     remove: 'Löschen',
     reset: 'Zurücksetzen',
     save: 'Speichern',
+    tryAgain: 'Erneut versuchen',
     yes: 'Ja',
   },
 
   errors: {
     signedOut: 'Bitte melde dich neu an.',
     noAnswer: 'Der Server antwortet nicht richtig. Bitte versuche es später noch einmal.',
+    notLoaded: 'Deine Daten konnten nicht geladen werden.',
   },
 
   amount: {

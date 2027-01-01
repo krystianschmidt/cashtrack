@@ -2,20 +2,21 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgForm } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ModalController } from '@ionic/angular';
-import { of } from 'rxjs';
 
-import { EXPENSE, GROCERIES } from '../../../testing/samples';
+import { fakeFinance } from '../../../testing/fake-finance';
+import { EXPENSE } from '../../../testing/samples';
 import { FinanceService, toIsoDate } from '../../services/finance.service';
 import { AddTransactionComponent } from './add-transaction.component';
 
 describe('AddTransactionComponent', () => {
-  const finance = { categories$: of([GROCERIES]), createTransaction: vi.fn(), updateTransaction: vi.fn() };
   const modals = { dismiss: vi.fn() };
+  let finance: ReturnType<typeof fakeFinance>;
   let component: AddTransactionComponent;
   let fixture: ComponentFixture<AddTransactionComponent>;
 
   beforeEach(() => {
     vi.resetAllMocks();
+    finance = fakeFinance();
     TestBed.configureTestingModule({
       providers: [
         { provide: FinanceService, useValue: finance },

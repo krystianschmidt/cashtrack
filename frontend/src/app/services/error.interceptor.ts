@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { ModalController, NavController } from '@ionic/angular';
 import { tap } from 'rxjs';
@@ -7,6 +7,9 @@ import { Texts } from '../texts/en';
 import { TEXTS } from '../texts/texts';
 import { AuthenticationService } from './authentication.service';
 import { DialogService } from './dialog.service';
+
+/** For requests that need no message, because the page shows that its data is missing. */
+export const ERROR_IS_VISIBLE = new HttpContextToken(() => false);
 
 /** The API explains errors that the user can do something about. */
 export function errorMessage(error: unknown, texts: Texts): string {
@@ -28,8 +31,13 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const texts = inject(TEXTS);
   return next(request).pipe(tap({
     error: async (error: HttpErrorResponse) => {
-      await dialogs.tell(errorMessage(error, texts), 'danger');
-      if (error.status === 401) {
+      if (error.status !== 401) {
+        if (!request.context.get(ERROR_IS_VISIBLE)) {
+          await dialogs.tell(errorMessage(error, texts), 'danger');
+        }
+      } else if (authentication.session().step === 'DONE') { // otherwise, another request has noticed it first
+        authentication.session.set({ step: 'PASSWORD' });
+        await dialogs.tell(errorMessage(error, texts), 'danger');
         await authentication.load().catch(() => {});
         while (await modals.getTop() && await modals.dismiss()) {
           // Dialogs would hide the login page

@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   DOCUMENT,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -13,11 +14,13 @@ import { routes } from './app.routes';
 import { AuthenticationService } from './services/authentication.service';
 import { errorInterceptor } from './services/error.interceptor';
 import { languageInterceptor } from './services/language.interceptor';
+import { UnexpectedErrorHandler } from './services/unexpected-error-handler';
 import { LANGUAGE, provideFormats, TEXTS } from './texts/texts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useExisting: UnexpectedErrorHandler },
     provideHttpClient(withInterceptors([languageInterceptor, errorInterceptor])),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

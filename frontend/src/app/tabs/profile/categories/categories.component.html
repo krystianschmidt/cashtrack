@@ -10,30 +10,32 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (finance.categories$ | async; as categories) {
-    @if (categories.length > 0) {
-      <ion-list class="border-round">
-        @for (category of categories; track category.id) {
-          <ion-item>
-            <ion-icon slot="start" [name]="category.icon" [style.color]="category.color" />
-            <ion-label>{{ category.name }}</ion-label>
-            <ion-button slot="end" size="default" fill="clear" [attr.aria-label]="texts.actions.edit"
-                        (click)="edit(category)">
-              <ion-icon slot="icon-only" name="create-outline" />
-            </ion-button>
-            <ion-button slot="end" size="default" fill="clear" color="danger" [attr.aria-label]="texts.actions.remove"
-                        (click)="finance.deleteCategory(category.id)">
-              <ion-icon slot="icon-only" name="trash-outline" />
-            </ion-button>
-          </ion-item>
-        }
-      </ion-list>
-    } @else {
-      <p class="ion-text-center">
-        <ion-text color="medium">{{ texts.categories.none }}</ion-text>
-      </p>
+  <app-loading>
+    @if (finance.categories(); as categories) {
+      @if (categories.length > 0) {
+        <ion-list class="border-round">
+          @for (category of categories; track category.id) {
+            <ion-item>
+              <ion-icon slot="start" [name]="category.icon" [style.color]="category.color" />
+              <ion-label>{{ category.name }}</ion-label>
+              <ion-button slot="end" size="default" fill="clear" [attr.aria-label]="texts.actions.edit"
+                          (click)="edit(category)">
+                <ion-icon slot="icon-only" name="create-outline" />
+              </ion-button>
+              <ion-button slot="end" size="default" fill="clear" color="danger" [attr.aria-label]="texts.actions.remove"
+                          (click)="finance.deleteCategory(category.id)">
+                <ion-icon slot="icon-only" name="trash-outline" />
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      } @else {
+        <p class="ion-text-center">
+          <ion-text color="medium">{{ texts.categories.none }}</ion-text>
+        </p>
+      }
     }
-  }
+  </app-loading>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
     <ion-fab-button [attr.aria-label]="texts.categories.create" (click)="edit()">

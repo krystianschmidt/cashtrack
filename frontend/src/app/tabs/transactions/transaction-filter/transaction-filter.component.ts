@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, inject, model, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -21,7 +20,6 @@ import { TEXTS } from '../../../texts/texts';
   selector: 'app-transaction-filter',
   templateUrl: './transaction-filter.component.html',
   imports: [
-    AsyncPipe,
     FormsModule,
     IonButton,
     IonChip,

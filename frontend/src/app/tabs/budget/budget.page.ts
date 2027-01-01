@@ -1,5 +1,4 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -11,6 +10,8 @@ import {
   IonInput,
   IonItem,
   IonModal,
+  IonRefresher,
+  IonRefresherContent,
   IonRow,
   IonSelect,
   IonSelectOption,
@@ -18,11 +19,11 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { map } from 'rxjs';
 
 import { Category } from '../../models/category';
 import { FinanceService } from '../../services/finance.service';
 import { AMOUNT_PATTERN, formatAmount, parseAmount } from '../../shared/amount';
+import { LoadingComponent } from '../../shared/loading/loading.component';
 import { SelectMonthComponent } from '../../shared/select-month/select-month.component';
 import { LANGUAGE, TEXTS } from '../../texts/texts';
 import { BudgetCardComponent } from './budget-card/budget-card.component';
@@ -31,7 +32,6 @@ import { BudgetCardComponent } from './budget-card/budget-card.component';
   selector: 'app-budget',
   templateUrl: './budget.page.html',
   imports: [
-    AsyncPipe,
     BudgetCardComponent,
     FormsModule,
     IonButton,
@@ -43,12 +43,15 @@ import { BudgetCardComponent } from './budget-card/budget-card.component';
     IonInput,
     IonItem,
     IonModal,
+    IonRefresher,
+    IonRefresherContent,
     IonRow,
     IonSelect,
     IonSelectOption,
     IonText,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
     SelectMonthComponent,
   ],
 })
@@ -68,9 +71,8 @@ export class BudgetPage {
   private readonly language = inject(LANGUAGE);
 
   /** The categories with a budget and what is spent of it in the selected month. */
-  readonly budgets$ = this.finance.report$.pipe(
-    map(report => report?.categories.filter(({ category }) => category.budget !== null)),
-  );
+  readonly budgets = computed(() =>
+    this.finance.report()?.categories.filter(({ category }) => category.budget !== null));
 
   async save() {
     await this.finance.updateCategory({ ...this.category()!, budget: parseAmount(this.budget()) });

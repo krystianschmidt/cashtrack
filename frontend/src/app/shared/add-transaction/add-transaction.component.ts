@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -22,13 +21,13 @@ import { NewTransaction, Transaction } from '../../models/transaction';
 import { FinanceService, toIsoDate } from '../../services/finance.service';
 import { LANGUAGE, TEXTS } from '../../texts/texts';
 import { AMOUNT_PATTERN, formatAmount, parseAmount } from '../amount';
+import { LoadingComponent } from '../loading/loading.component';
 
 @Component({
   selector: 'app-add-transaction',
   templateUrl: './add-transaction.component.html',
   styleUrl: './add-transaction.component.scss',
   imports: [
-    AsyncPipe,
     FormsModule,
     IonButton,
     IonButtons,
@@ -43,6 +42,7 @@ import { AMOUNT_PATTERN, formatAmount, parseAmount } from '../amount';
     IonSelectOption,
     IonTitle,
     IonToolbar,
+    LoadingComponent,
   ],
 })
 export class AddTransactionComponent {

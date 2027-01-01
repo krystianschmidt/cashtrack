@@ -16,7 +16,7 @@ describe('TransactionListComponent', () => {
     component = fixture.componentInstance;
   });
 
-  function show(transactions: Transaction[] | null) {
+  function show(transactions: Transaction[] | undefined) {
     fixture.componentRef.setInput('transactions', transactions);
     return fixture.whenStable();
   }
@@ -59,7 +59,7 @@ describe('TransactionListComponent', () => {
   });
 
   it('should say that there are none, but only when it is known', async () => {
-    await show(null);
+    await show(undefined);
     expect(fixture.nativeElement.textContent).not.toContain('No transactions');
     await show([]);
     expect(fixture.nativeElement.textContent).toContain('No transactions');

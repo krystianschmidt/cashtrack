@@ -1,31 +1,34 @@
-import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GROCERIES, SALARY } from '../../../../testing/samples';
-import { Category } from '../../../models/category';
+import { fakeFinance } from '../../../../testing/fake-finance';
 import { FinanceService } from '../../../services/finance.service';
 import { CategoriesComponent } from './categories.component';
 
 describe('CategoriesComponent', () => {
-  async function show(categories: Category[] | null): Promise<HTMLElement> {
-    TestBed.configureTestingModule({
-      providers: [{ provide: FinanceService, useValue: { categories$: of(categories) } }],
-    });
-    const fixture = TestBed.createComponent(CategoriesComponent);
-    await fixture.whenStable();
-    return fixture.nativeElement;
-  }
+  let finance: ReturnType<typeof fakeFinance>;
+  let fixture: ComponentFixture<CategoriesComponent>;
 
-  it('should show the categories', async () => {
-    const items = (await show([GROCERIES, SALARY])).querySelectorAll('ion-item');
+  beforeEach(async () => {
+    finance = fakeFinance();
+    TestBed.configureTestingModule({ providers: [{ provide: FinanceService, useValue: finance }] });
+    fixture = TestBed.createComponent(CategoriesComponent);
+    await fixture.whenStable();
+  });
+
+  it('should show the categories', () => {
+    const items = fixture.nativeElement.querySelectorAll('ion-item');
     expect(items.length).toBe(2);
     expect(items[0].textContent).toContain('Groceries');
     expect(items[1].textContent).toContain('Salary');
   });
 
   it('should say that there are none, but only when it is known', async () => {
-    expect((await show([])).textContent).toContain('There are no categories yet.');
-    TestBed.resetTestingModule();
-    expect((await show(null)).textContent).not.toContain('There are no categories yet.');
+    finance.categories.set([]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('There are no categories yet.');
+
+    finance.categories.set(undefined);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).not.toContain('There are no categories yet.');
   });
 });
