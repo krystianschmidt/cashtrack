@@ -11,7 +11,7 @@ A personal finance tracker to host yourself: a mobile-first web app, a REST API 
 - Several users with separate data. Registration needs an invitation, and signing in needs a password and a code from an authenticator app.
 - In English and German, like the browser or as chosen in the settings
 
-**Status:** hobby project in development, not ready for real data yet. The Android app cannot connect to a server yet.
+**Status:** hobby project in development. The web app is ready to use, the Android app cannot connect to a server yet.
 
 ## Try it
 
