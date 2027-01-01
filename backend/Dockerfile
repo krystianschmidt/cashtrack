@@ -1,12 +1,13 @@
-FROM maven:3.9-eclipse-temurin-25-alpine@sha256:781f1da87cd3d142e66e47cc149c4582a652fb7f574648206d1e956170c0dc90 AS build
+FROM eclipse-temurin:25-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS build
 WORKDIR /build
 
-# The dependencies stay cached until pom.xml changes
-COPY pom.xml .
-RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
+# Maven and the dependencies stay cached until one of these files changes
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+RUN ./mvnw --batch-mode --no-transfer-progress dependency:go-offline
 
 COPY src src
-RUN mvn --batch-mode --no-transfer-progress package \
+RUN ./mvnw --batch-mode --no-transfer-progress package \
   && java -Djarmode=tools -jar target/cashtrack.jar extract --layers --destination layers
 
 FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
