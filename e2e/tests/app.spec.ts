@@ -36,9 +36,9 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Categories' }).click();
     await page.getByRole('button', { name: 'Create a category' }).click();
     await page.getByLabel('Name').fill('Food');
-    await submit(page, 'Save');
+    await closeWith(page, 'Save');
     await expect(page.getByText('Food')).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await closeWith(page, 'Back');
   });
 
   await test.step('add an expense and an income', async () => {
@@ -57,13 +57,13 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await expect(amount).toBeDisabled(); // because the category fills in its current budget
     await choose(page, 'Food');
     await amount.fill('10');
-    await submit(page, 'Save');
+    await closeWith(page, 'Save');
     await expect(page.getByText('€12.50 of €10.00')).toBeVisible();
 
     await page.getByRole('tab', { name: 'Transactions' }).click();
     await page.getByRole('button', { name: 'See your financial report' }).click();
     await expect(page.getByText('Food is over budget')).toBeVisible();
-    await page.getByRole('button', { name: 'Close' }).click();
+    await closeWith(page, 'Close');
   });
 
   await test.step('remove a transaction', async () => {
@@ -71,7 +71,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
     await page.getByRole('button', { name: 'Pizza' }).click();
     const remove = page.getByRole('button', { name: 'Remove' });
     await remove.click();
-    await page.getByRole('button', { name: 'Yes' }).click();
+    await closeWith(page, 'Yes');
     await expect(remove).toBeHidden();
     await expect(page.getByText('€87.50')).toBeHidden();
     await expect(page.getByText('Pizza')).toBeHidden();
@@ -80,7 +80,7 @@ test('a new user registers, keeps track of money and signs in again', async ({ p
   await test.step('sign out and in again', async () => {
     await page.getByRole('tab', { name: 'Profile' }).click();
     await page.getByRole('button', { name: 'Logout' }).click();
-    await page.getByRole('button', { name: 'Yes' }).click();
+    await closeWith(page, 'Yes');
 
     await page.getByLabel('Username').fill(username);
     await page.getByRole('textbox', { name: 'Password' }).fill(password);
@@ -97,17 +97,17 @@ async function add(page: Page, type: 'expense' | 'income', amount: string, descr
   await page.getByLabel('How much?').fill(amount);
   await choose(page, 'Food');
   await page.getByLabel('Description').fill(description);
-  await submit(page, 'Confirm');
+  await closeWith(page, 'Confirm');
 }
 
 async function choose(page: Page, category: string) {
   await page.getByText('Select a category').click();
   await page.getByRole('radio', { name: category }).click();
-  await page.getByRole('button', { name: 'OK' }).click();
+  await closeWith(page, 'OK');
 }
 
-/** A dialog closes when the server has accepted the data. */
-async function submit(page: Page, label: string) {
+/** Waits until the dialog of the button is gone. Whoever goes on while it is still moving is faster than any person. */
+async function closeWith(page: Page, label: string) {
   const button = page.getByRole('button', { name: label });
   await button.click();
   await expect(button).toBeHidden();
