@@ -10,7 +10,7 @@ x-logging: &logging # otherwise, the log of a container can grow until the disk 
 
 services:
   frontend:
-    image: ghcr.io/krystianschmidt/cashtrack/frontend:3becbb5f5eae
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:712d2c51a776
     container_name: cashtrack-frontend
     restart: unless-stopped
     labels:
@@ -32,7 +32,7 @@ services:
     logging: *logging
 
   backend:
-    image: ghcr.io/krystianschmidt/cashtrack/backend:bbc2e028cbdf
+    image: ghcr.io/krystianschmidt/cashtrack/backend:712d2c51a776
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
     labels:
@@ -104,7 +104,7 @@ services:
       PGOPTIONS: --client-min-messages=warning --search-path=pg_catalog
       APP_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       TZ: Europe/Berlin
-      BACKEND_TAG: "bbc2e028cbdf" # a new one makes this container run again
+      BACKEND_TAG: "712d2c51a776" # a new one makes this container run again
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
