@@ -10,7 +10,7 @@ x-logging: &logging # otherwise, the log of a container can grow until the disk 
 
 services:
   frontend:
-    image: ghcr.io/krystianschmidt/cashtrack/frontend:05f921f67cd0
+    image: ghcr.io/krystianschmidt/cashtrack/frontend:8f895bdc26b3
     container_name: cashtrack-frontend
     restart: unless-stopped
     labels:
