@@ -32,7 +32,7 @@ services:
     logging: *logging
 
   backend:
-    image: ghcr.io/krystianschmidt/cashtrack/backend:05f921f67cd0
+    image: ghcr.io/krystianschmidt/cashtrack/backend:f4f5c8c68a82
     container_name: cashtrack-backend # the name used in frontend/nginx.conf
     restart: unless-stopped
     labels:
@@ -41,6 +41,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/cashtrack
       DB_USER: cashtrack_app
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
     depends_on:
       prepare:
         condition: service_completed_successfully
@@ -104,7 +105,7 @@ services:
       PGOPTIONS: --client-min-messages=warning --search-path=pg_catalog
       APP_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
       TZ: Europe/Berlin
-      BACKEND_TAG: "05f921f67cd0" # a new one makes this container run again
+      BACKEND_TAG: "f4f5c8c68a82" # a new one makes this container run again
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
