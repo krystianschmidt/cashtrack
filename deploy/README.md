@@ -61,7 +61,7 @@ If the preparation fails, the new version does not start. The log of the contain
 
 ## Backup
 
-The container `cashtrack-backup` writes a dump of the database to the folder `backup` at every start and every night at 02:30. It deletes dumps after two weeks. Include this folder in the backup of the server, and leave out `db`: copies of a running database can be damaged.
+The container `cashtrack-backup` writes a dump of the database to the folder `backup` at every start and every night at 02:30. It restores each one into a temporary database to make sure that this works, and becomes `unhealthy` when there is no new dump for more than a day. Dumps are deleted after two weeks. Include this folder in the backup of the server, and leave out `db`: copies of a running database can be damaged.
 
 To restore a dump:
 

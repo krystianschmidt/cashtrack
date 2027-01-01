@@ -129,6 +129,7 @@ services:
     mem_limit: 128m
 
   # Dumps the database at every start and every night at 02:30, and keeps two weeks of dumps.
+  # Each one is restored into a database of its own first, because only then it is a backup.
   # The sessions are left out, because a copy of them would be as good as a password.
   # The backup of the server should pick up the folder "backup", not the live folder "db".
   backup:
@@ -145,11 +146,20 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        can_be_restored() {
+          dropdb --if-exists restore_test &&
+            createdb restore_test &&
+            pg_restore --exit-on-error --dbname=restore_test "$$1" &&
+            psql --quiet --output=/dev/null --dbname=restore_test --command='select from cashtrack.users' &&
+            dropdb restore_test
+        }
         while true; do
           rm -f /backup/*.part
           file=/backup/cashtrack-$$(date +%Y-%m-%d-%H%M).dump
-          if pg_dump --format=custom --exclude-table-data='*.spring_session*' --file="$$file.part"; then
+          if pg_dump --format=custom --exclude-table-data='*.spring_session*' --file="$$file.part" &&
+            can_be_restored "$$file.part"; then
             mv "$$file.part" "$$file"
+            echo "$$file has been created and restored as a test"
             find /backup '(' -name 'cashtrack-*.dump' -o -name 'before-update-*.dump' ')' -mtime +14 -delete
           fi
           now=$$(date +%s)
@@ -163,7 +173,7 @@ services:
       timeout: 5s
       start_period: 1m
     depends_on:
-      db:
+      backend: # creates the tables
         condition: service_healthy
     volumes:
       - ${DATA_DIR:?set DATA_DIR}/backup:/backup
