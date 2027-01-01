@@ -41,6 +41,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/cashtrack
       DB_USER: cashtrack_app
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
     depends_on:
       prepare:
         condition: service_completed_successfully

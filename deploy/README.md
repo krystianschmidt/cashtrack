@@ -42,6 +42,7 @@ You need Docker, [Portainer](https://www.portainer.io) and a reverse proxy for H
    | Variable | Default | Meaning |
    |---|---|---|
    | `DB_PASSWORD` | required | Password of the application for the database. It takes effect with the next update of the stack. |
+   | `ENCRYPTION_KEY` | required | At least 32 random letters and digits, for example from a password manager. Keep them there as well, see [Backup](#backup). |
    | `DATA_DIR` | required | Full path of the data folder |
    | `PROXY_NETWORK` | `proxy` | Docker network of the reverse proxy |
    | `INTERNAL_SUBNET` | `10.28.10.0/24` | Subnet of the network between the containers. A firewall on the server has to allow it. |
@@ -64,6 +65,8 @@ If the preparation fails, the new version does not start. The log of the contain
 ## Backup
 
 The container `cashtrack-backup` writes a dump of the database to the folder `backup` at every start and every night at 02:30. It restores each one into a temporary database to make sure that this works, and becomes `unhealthy` when there is no new dump for more than a day. Dumps are deleted after two weeks. Include this folder in the backup of the server, and leave out `db`: copies of a running database can be damaged.
+
+The keys of the authenticator apps are encrypted with `ENCRYPTION_KEY`, so a stolen dump is not enough to sign in. This also means that a dump needs the same `ENCRYPTION_KEY` after it has been restored. If that is lost or changed, everyone has to set up their authenticator app again with their recovery code.
 
 To restore a dump:
 

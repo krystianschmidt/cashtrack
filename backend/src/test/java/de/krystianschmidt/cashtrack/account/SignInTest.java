@@ -123,6 +123,37 @@ class SignInTest {
         recover(browser, newRecoveryCode).expectStatus().isOk();
     }
 
+    /** A copy of the database must not be enough to create codes. */
+    @Test
+    void storesNoKeyAsItIs() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        String key = assertStep(browser, Step.TOTP_SETUP).setup().key();
+        recover(browser, sendCode(browser, browsers.nextCode(username)).recoveryCode()).expectStatus().isOk();
+        String newKey = assertStep(browser, Step.TOTP_SETUP).setup().key();
+
+        assertThat(List.of(key, newKey)).allSatisfy(stored -> assertThat(jdbc.sql("""
+                select count(*)
+                from (select totp_encrypted_key from users
+                      union all
+                      select attribute_bytes from spring_session_attributes) as stored (bytes)
+                where position(:key in bytes) > 0
+                """).param("key", Browsers.decode(stored)).query(Integer.class).single()).isZero());
+    }
+
+    @Test
+    void recoveryCodeStillWorksWhenTheEncryptionKeyIsLost() {
+        RestTestClient browser = browsers.open();
+        browsers.register(browser, username);
+        String recoveryCode = sendCode(browser, browsers.nextCode(username)).recoveryCode();
+        jdbc.sql("update users set totp_encrypted_key = 'from another key' where username = ?").param(username).update();
+
+        login(browser, username, PASSWORD).expectStatus().isOk();
+        recover(browser, recoveryCode).expectStatus().isOk();
+        SessionResponse setup = assertStep(browser, Step.TOTP_SETUP);
+        sendCode(browser, browsers.nextCode(setup.setup()));
+    }
+
     @Test
     void onlyTheRecoveryCodeRevealsTheKeyOfTheNewAuthenticator() {
         RestTestClient browser = browsers.open();

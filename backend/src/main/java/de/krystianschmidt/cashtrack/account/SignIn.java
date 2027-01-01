@@ -61,12 +61,13 @@ class SignIn {
      * The user now sets up a new authenticator app. Its key stays in this session until then, so that nobody else
      * who knows the password gets to see it.
      */
-    void recoveryCodeAccepted(User user, byte[] newKey, HttpServletRequest request, HttpServletResponse response) {
-        askForCode(user, newKey, request, response);
+    void recoveryCodeAccepted(User user, byte[] encryptedNewKey, HttpServletRequest request,
+            HttpServletResponse response) {
+        askForCode(user, encryptedNewKey, request, response);
     }
 
     /** The key of the authenticator app that is to replace a lost one, or null. */
-    static byte[] newKey(Authentication authentication) {
+    static byte[] encryptedNewKey(Authentication authentication) {
         return (byte[]) authentication.getDetails();
     }
 
@@ -93,16 +94,17 @@ class SignIn {
         return bothFactors.authenticated().authorize(() -> authentication, null).isGranted();
     }
 
-    private void askForCode(User user, byte[] newKey, HttpServletRequest request, HttpServletResponse response) {
-        save(user, List.of(FactorGrantedAuthority.fromAuthority(PASSWORD_AUTHORITY)), newKey, TIME_FOR_SECOND_STEP,
-                request, response);
+    private void askForCode(User user, byte[] encryptedNewKey, HttpServletRequest request,
+            HttpServletResponse response) {
+        save(user, List.of(FactorGrantedAuthority.fromAuthority(PASSWORD_AUTHORITY)), encryptedNewKey,
+                TIME_FOR_SECOND_STEP, request, response);
     }
 
-    private void save(User user, List<GrantedAuthority> authorities, byte[] newKey, Duration timeout,
+    private void save(User user, List<GrantedAuthority> authorities, byte[] encryptedNewKey, Duration timeout,
             HttpServletRequest request, HttpServletResponse response) {
         UsernamePasswordAuthenticationToken authentication = UsernamePasswordAuthenticationToken.authenticated(
                 new CurrentUser(user.id()), null, authorities);
-        authentication.setDetails(newKey);
+        authentication.setDetails(encryptedNewKey);
         renewIds.onAuthentication(authentication, request, response);
         securityContexts.saveContext(new SecurityContextImpl(authentication), request, response);
         request.getSession().setMaxInactiveInterval((int) timeout.toSeconds());

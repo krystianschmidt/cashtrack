@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,12 +34,15 @@ class AuthController {
     private final UserRepository users;
     private final SignIn signIn;
     private final FailedAttempts failedAttempts;
+    private final BytesEncryptor encryptor;
 
-    AuthController(Accounts accounts, UserRepository users, SignIn signIn, FailedAttempts failedAttempts) {
+    AuthController(Accounts accounts, UserRepository users, SignIn signIn, FailedAttempts failedAttempts,
+            BytesEncryptor encryptor) {
         this.accounts = accounts;
         this.users = users;
         this.signIn = signIn;
         this.failedAttempts = failedAttempts;
+        this.encryptor = encryptor;
     }
 
     record RegisterRequest(
@@ -75,7 +79,7 @@ class AuthController {
         return users.findById(current.id())
                 .map(user -> signIn.isComplete(authentication)
                         ? SessionResponse.done(user, null)
-                        : SessionResponse.secondStep(user, SignIn.newKey(authentication)))
+                        : secondStep(user, SignIn.encryptedNewKey(authentication)))
                 .orElseGet(SessionResponse::signedOut);
     }
 
@@ -86,7 +90,7 @@ class AuthController {
         User user = failedAttempts.guard(request.getRemoteAddr(),
                 () -> accounts.register(body.invitation(), body.username(), body.name(), body.password()));
         signIn.passwordAccepted(user, request, response);
-        return SessionResponse.secondStep(user, null);
+        return secondStep(user, null);
     }
 
     @PostMapping("/login")
@@ -95,18 +99,18 @@ class AuthController {
         User user = failedAttempts.guard(request.getRemoteAddr(), body.username(),
                 () -> accounts.checkPassword(body.username(), body.password()));
         signIn.passwordAccepted(user, request, response);
-        return SessionResponse.secondStep(user, null);
+        return secondStep(user, null);
     }
 
     @PostMapping("/totp")
     SessionResponse checkCode(@AuthenticationPrincipal CurrentUser current, Authentication authentication,
             @Valid @RequestBody CodeRequest body, HttpServletRequest request, HttpServletResponse response) {
-        byte[] newKey = SignIn.newKey(authentication);
-        Optional<Verified> result = newKey == null
+        byte[] encryptedNewKey = SignIn.encryptedNewKey(authentication);
+        Optional<Verified> result = encryptedNewKey == null
                 ? accounts.checkCode(current.id(), body.code())
-                : accounts.replaceSecondFactor(current.id(), newKey, body.code());
+                : accounts.replaceSecondFactor(current.id(), encryptedNewKey, body.code());
         Verified verified = result.orElseThrow(() -> new BadCredentialsException("code.wrong"));
-        if (newKey != null) {
+        if (encryptedNewKey != null) {
             signIn.endOtherSessions(current, request);
         }
         signIn.complete(verified.user(), request, response);
@@ -118,8 +122,18 @@ class AuthController {
             HttpServletRequest request, HttpServletResponse response) {
         User user = failedAttempts.guard(request.getRemoteAddr(),
                 () -> accounts.checkRecoveryCode(current.id(), body.code()));
-        byte[] newKey = Totp.newKey();
-        signIn.recoveryCodeAccepted(user, newKey, request, response);
-        return SessionResponse.secondStep(user, newKey);
+        byte[] encryptedNewKey = accounts.createEncryptedKey();
+        signIn.recoveryCodeAccepted(user, encryptedNewKey, request, response);
+        return secondStep(user, encryptedNewKey);
+    }
+
+    /** @param encryptedNewKey of the authenticator app that is to replace a lost one, or null */
+    private SessionResponse secondStep(User user, byte[] encryptedNewKey) {
+        SecondFactor secondFactor = user.secondFactor();
+        if (encryptedNewKey == null && secondFactor.isConfirmed()) {
+            return SessionResponse.totp();
+        }
+        byte[] encryptedKey = encryptedNewKey == null ? secondFactor.encryptedKey() : encryptedNewKey;
+        return SessionResponse.totpSetup(encryptor.decrypt(encryptedKey), user.username());
     }
 }

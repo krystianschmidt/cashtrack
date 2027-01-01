@@ -4,6 +4,7 @@ import static org.springframework.security.authorization.AuthorityAuthorizationM
 import static org.springframework.security.core.authority.FactorGrantedAuthority.PASSWORD_AUTHORITY;
 
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -12,12 +13,15 @@ import org.springframework.security.authorization.AuthorizationManagerFactory;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.HstsConfig;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
+import org.springframework.security.crypto.encrypt.BytesEncryptor;
+import org.springframework.security.crypto.encrypt.Encryptors;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.util.Assert;
 
 @Configuration
 class SecurityConfig {
@@ -62,5 +66,13 @@ class SecurityConfig {
         repository.setCookiePath("/");
         repository.setCookieCustomizer(cookie -> cookie.sameSite("Strict"));
         return repository;
+    }
+
+    /** For the keys of the authenticator apps, so that a copy of the database is not enough to create their codes. */
+    @Bean
+    BytesEncryptor encryptor(@Value("${cashtrack.encryption-key}") String encryptionKey) {
+        Assert.isTrue(encryptionKey.length() >= 32, "ENCRYPTION_KEY must have at least 32 characters");
+        String salt = "63617368747261636b"; // no secret: a long random key needs no protection against guessing
+        return Encryptors.stronger(encryptionKey, salt);
     }
 }

@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.core.env.Environment;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
@@ -26,12 +27,15 @@ public class Browsers {
     private final Environment environment;
     private final Invitations invitations;
     private final UserRepository users;
+    private final BytesEncryptor encryptor;
     private final MovableClock clock;
 
-    Browsers(Environment environment, Invitations invitations, UserRepository users, MovableClock clock) {
+    Browsers(Environment environment, Invitations invitations, UserRepository users, BytesEncryptor encryptor,
+            MovableClock clock) {
         this.environment = environment;
         this.invitations = invitations;
         this.users = users;
+        this.encryptor = encryptor;
         this.clock = clock;
     }
 
@@ -102,7 +106,8 @@ public class Browsers {
 
     /** Waits for the next code of the authenticator app, because each one works only once. */
     String nextCode(String username) {
-        return nextCode(users.findByUsername(username).orElseThrow().secondFactor().key());
+        SecondFactor secondFactor = users.findByUsername(username).orElseThrow().secondFactor();
+        return nextCode(encryptor.decrypt(secondFactor.encryptedKey()));
     }
 
     /** The same for an app that has just got its key. */
@@ -115,7 +120,7 @@ public class Browsers {
         return Totp.code(key, Totp.stepAt(clock.instant()));
     }
 
-    private static byte[] decode(String base32) {
+    static byte[] decode(String base32) {
         ByteBuffer data = ByteBuffer.allocate(base32.length() * 5 / 8);
         int buffer = 0;
         int bits = 0;

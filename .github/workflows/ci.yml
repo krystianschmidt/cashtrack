@@ -161,6 +161,7 @@ jobs:
       FRONTEND_TAG: ${{ needs.changes.outputs.frontend-tag }}
       COMPOSE_FILE: deploy/compose.yaml
       DB_PASSWORD: only-for-this-test
+      ENCRYPTION_KEY: only-for-this-test-and-long-enough
       DATA_DIR: /tmp/cashtrack
       PROXY_NETWORK: cashtrack-proxy
     steps:

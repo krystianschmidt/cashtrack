@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.encrypt.BytesEncryptor;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,13 +24,15 @@ class Accounts {
 
     private final UserRepository users;
     private final Invitations invitations;
+    private final BytesEncryptor encryptor;
     private final Clock clock;
     private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
     private final String passwordOfNobody = passwordEncoder.encode(SecretCode.create());
 
-    Accounts(UserRepository users, Invitations invitations, Clock clock) {
+    Accounts(UserRepository users, Invitations invitations, BytesEncryptor encryptor, Clock clock) {
         this.users = users;
         this.invitations = invitations;
+        this.encryptor = encryptor;
         this.clock = clock;
     }
 
@@ -43,8 +46,8 @@ class Accounts {
     User register(String invitationCode, String username, String name, String password) {
         boolean admin = invitations.redeem(invitationCode)
                 .orElseThrow(() -> new BadCredentialsException("invitation.invalid"));
-        return users.save(new User(
-                null, username, name, passwordEncoder.encode(password), admin, SecondFactor.create()));
+        return users.save(new User(null, username, name, passwordEncoder.encode(password), admin,
+                SecondFactor.withKey(createEncryptedKey())));
     }
 
     User checkPassword(String username, String password) {
@@ -61,7 +64,7 @@ class Accounts {
         User user = users.findWithLockById(userId).orElseThrow();
         SecondFactor secondFactor = user.secondFactor();
         boolean setup = !secondFactor.isConfirmed();
-        boolean correct = secondFactor.verify(code, clock.instant());
+        boolean correct = secondFactor.verify(code, clock.instant(), encryptor);
         String recoveryCode = correct && setup ? secondFactor.createRecoveryCode() : null;
         users.save(user);
         return correct ? Optional.of(new Verified(user, recoveryCode)) : Optional.empty();
@@ -73,14 +76,19 @@ class Accounts {
                 .orElseThrow(() -> new BadCredentialsException("recovery-code.wrong"));
     }
 
+    /** For a new authenticator app. */
+    byte[] createEncryptedKey() {
+        return encryptor.encrypt(Totp.newKey());
+    }
+
     /**
      * Replaces a lost authenticator app with the first correct code of the new one. Until then, the lost one and
      * the recovery code stay valid. Empty if the code is wrong.
      */
     @Transactional
-    Optional<Verified> replaceSecondFactor(UUID userId, byte[] newKey, String code) {
-        SecondFactor secondFactor = SecondFactor.withKey(newKey);
-        if (!secondFactor.verify(code, clock.instant())) {
+    Optional<Verified> replaceSecondFactor(UUID userId, byte[] encryptedNewKey, String code) {
+        SecondFactor secondFactor = SecondFactor.withKey(encryptedNewKey);
+        if (!secondFactor.verify(code, clock.instant(), encryptor)) {
             return Optional.empty();
         }
         String recoveryCode = secondFactor.createRecoveryCode();

@@ -27,14 +27,12 @@ record SessionResponse(Step step, Setup setup, UserResponse user, String recover
         return new SessionResponse(Step.PASSWORD, null, null, null);
     }
 
-    /** @param newKey of the authenticator app that is to replace a lost one, or null */
-    static SessionResponse secondStep(User user, byte[] newKey) {
-        if (newKey == null && user.secondFactor().isConfirmed()) {
-            return new SessionResponse(Step.TOTP, null, null, null);
-        }
-        byte[] key = newKey == null ? user.secondFactor().key() : newKey;
-        Setup setup = new Setup(Base32.encode(key), Totp.uri(key, user.username()));
-        return new SessionResponse(Step.TOTP_SETUP, setup, null, null);
+    static SessionResponse totp() {
+        return new SessionResponse(Step.TOTP, null, null, null);
+    }
+
+    static SessionResponse totpSetup(byte[] key, String username) {
+        return new SessionResponse(Step.TOTP_SETUP, new Setup(Base32.encode(key), Totp.uri(key, username)), null, null);
     }
 
     static SessionResponse done(User user, String recoveryCode) {
